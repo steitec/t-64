@@ -14,6 +14,7 @@
  For the complete text of the GNU General Public License see
  http://www.gnu.org/licenses/.
 */
+#include "tdeck/logic/FloppyCmd.h"
 #include "Floppy.h"
 #include "Config.h"
 #include "fs/FileFactory.h"
@@ -109,6 +110,9 @@ void Floppy::setError(uint8_t code) {
     break;
   case 1:
     text = "FILES SCRATCHED";
+    break;
+  case 30:
+    text = "SYNTAX ERROR";
     break;
   case 62:
     text = "FILE NOT FOUND";
@@ -528,6 +532,16 @@ bool Floppy::handleCmdChannel() {
   auto cmd = handleCommand(name);
   if (cmd) {
     if (cmd->type == CommandType::MEMORY) {
+      if (!memoryCmdArgsOk(cmd->command, cmd->rawArgs.size())) {
+        // too few argument bytes: reject like a 1541 instead of reading
+        // past the end of rawArgs
+        PlatformManager::getInstance().log(
+            LOG_WARN, TAG, "command %s: too few args (%s)",
+            cmd->command.c_str(), formatUInt8ArgsToHex(cmd->rawArgs).c_str());
+        lastStatus = 0x02;
+        setError(30);
+        return true;
+      }
       uint16_t addr = cmd->rawArgs[0] + (cmd->rawArgs[1] << 8);
       PlatformManager::getInstance().log(
           LOG_INFO, TAG, "command: %s, args: %s, addr: %d",
@@ -538,10 +552,7 @@ bool Floppy::handleCmdChannel() {
           channels[15].buffernr = 4;
         }
         uint8_t *dst = buffer[channels[15].buffernr];
-        uint16_t bufsize = cmd->rawArgs[2];
-        if (bufsize == 0) {
-          bufsize = 256;
-        }
+        uint16_t bufsize = memoryReadLength(cmd->rawArgs);
         for (uint16_t i = 0; i < bufsize && (addr + i) <= 0xffff; i++) {
           dst[i] = getMem(addr + i);
         }

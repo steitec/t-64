@@ -84,6 +84,11 @@ private:
   void check4extcmd();
 
 public:
+#ifdef BOARD_T_DECK
+  // access for the T-Deck menu (tdeck/TDeckMenu)
+  uint8_t *getRam() { return ram; }
+  JoystickDriver *getJoystick() { return joystick; }
+#endif
   VIC vic;
   CIA cia1;
   CIA cia2;

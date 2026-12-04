@@ -39,6 +39,8 @@ public:
 
   // press a key that the T-Deck keyboard cannot produce (used by the menu)
   void injectSpecialKey(SpecialKey k);
+  // last typed character for the menu (0 = none); clears it
+  uint8_t takeMenuChar() { return menuChar.exchange(0); }
 
 private:
   static void pollTask(void *param);
@@ -49,6 +51,7 @@ private:
   std::atomic<uint8_t> shiftctrl{0};
   std::atomic<uint8_t> holdCnt{0};
   std::atomic<uint16_t> pending{0}; // 0x100 | char, filled by pollTask
+  std::atomic<uint8_t> menuChar{0};
   bool present = false;
 };
 

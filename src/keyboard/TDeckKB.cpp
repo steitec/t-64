@@ -47,6 +47,7 @@ void TDeckKB::pollTask(void *param) {
       int ch = Wire.read();
       if (ch > 0) {
         self->pending.store(0x100 | (uint8_t)ch);
+        self->menuChar.store((uint8_t)ch);
       }
     }
     vTaskDelay(pdMS_TO_TICKS(10));

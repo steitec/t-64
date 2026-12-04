@@ -16,6 +16,8 @@
 */
 #ifdef BOARD_T_DECK
 #include "tdeck/SerialUpload.h"
+#include "tdeck/TDeckMenu.h"
+static TDeckMenu tdeckMenu;
 #include "tdeck/TBootMode.h"
 #endif
 #include "C64Emu.h"
@@ -138,6 +140,7 @@ void C64Emu::setup() {
   cpu.init(ram, charset_rom);
 #ifdef BOARD_T_DECK
   startSerialUpload(); // SD card is mounted by now (floppy init)
+  tdeckMenu.init(&cpu);
 #endif
 
 // set RAM pointer for WiFi upload functionality
@@ -160,6 +163,9 @@ void C64Emu::setup() {
 void C64Emu::loop() {
 #if defined(USE_WIFI)
   OtaManager::handle();
+#endif
+#ifdef BOARD_T_DECK
+  tdeckMenu.loop();
 #endif
   PlatformManager::getInstance().lock();
   cpu.vic.refresh();
