@@ -37,6 +37,12 @@ Contact: retroelec42@gmail.com
 - Combined BLE and web keyboard
 - C64 emulation in a terminal
 
+## LilyGO T-Deck (t-64)
+
+This fork adds the LilyGO T-Deck / T-Deck Plus (built-in keyboard, trackball as joystick, `.d64` games from the
+SD card, sound, runs standalone or as a [T-Boot](https://github.com/steitec/t-boot) slot).
+See [docs/TDECK.md](docs/TDECK.md).
+
 ## Hardware
 
 <details>
