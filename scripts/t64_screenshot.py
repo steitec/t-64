@@ -36,7 +36,9 @@ def main():
     port = serial.Serial(a.port, 115200, timeout=0.5)
     port.reset_input_buffer()
     port.write(b"T64SHOT\n")
-    head = wait_line(port).split()
+    head = []
+    while not head or head[0] not in ("SHOT", "ERR"):
+        head = wait_line(port).split()  # skips lines mixed with log output
     if head[0] != "SHOT":
         sys.exit("error: " + " ".join(head))
     w, h, frame = int(head[1]), int(head[2]), int(head[3])

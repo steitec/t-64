@@ -38,6 +38,14 @@ while t-64 is running:
 ~/.platformio/penv/bin/python scripts/t64_upload.py rm game.d64
 ```
 
+Screenshot of the display (PNG, 320x240; `--scale 2` for 640x480):
+
+```bash
+~/.platformio/penv/bin/python scripts/t64_screenshot.py --scale 2 shot.png
+```
+
+More in the [wiki](https://github.com/steitec/t-64/wiki).
+
 Only `.d64` is supported (no `.g64`, `.tap`, `.crt`, `.d81`). The floppy is emulated at the file level, not as a
 real 1541: games with their own fast loader or copy protection may hang. Cracked/"1-file" versions work best.
 
