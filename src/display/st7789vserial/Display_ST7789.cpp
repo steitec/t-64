@@ -45,15 +45,24 @@ void LCD_WriteData_nbyte(uint8_t *SetData, uint8_t *ReadData, uint32_t Size) {
 void LCD_Reset(void) {
   digitalWrite(Config::LCD_CS, LOW);
   delay(50);
-  digitalWrite(Config::LCD_RST, LOW);
-  delay(50);
-  digitalWrite(Config::LCD_RST, HIGH);
-  delay(50);
+  if (Config::LCD_RST >= 0) {
+    digitalWrite(Config::LCD_RST, LOW);
+    delay(50);
+    digitalWrite(Config::LCD_RST, HIGH);
+    delay(50);
+  } else {
+    // no reset line (e.g. T-Deck): software reset
+    digitalWrite(Config::LCD_CS, HIGH);
+    LCD_WriteCommand(0x01);
+    delay(150);
+  }
 }
 void LCD_Init(void) {
   pinMode(Config::LCD_CS, OUTPUT);
   pinMode(Config::LCD_DC, OUTPUT);
-  pinMode(Config::LCD_RST, OUTPUT);
+  if (Config::LCD_RST >= 0) {
+    pinMode(Config::LCD_RST, OUTPUT);
+  }
   SPI_Init();
 
   LCD_Reset();
@@ -65,7 +74,11 @@ void LCD_Init(void) {
   LCD_WriteCommand(0x11);
   delay(120); // ms
   LCD_WriteCommand(0x36);
+#ifdef BOARD_T_DECK
+  LCD_WriteData(0x60); // MX | MV: landscape, connector side as in T-Boot
+#else
   LCD_WriteData(160);
+#endif
 
   LCD_WriteCommand(0x3A);
   LCD_WriteData(0x05);
@@ -210,13 +223,22 @@ void LCD_addWindow(uint16_t Xstart, uint16_t Ystart, uint16_t Xend,
 // backlight
 uint8_t LCD_Backlight = 100;
 void Backlight_Init() {
+#ifdef BOARD_T_DECK
+  // T-Deck backlight driver: plain on/off (pulse dimming not used)
+  pinMode(Config::LCD_BACKLIGHT_PIN, OUTPUT);
+  digitalWrite(Config::LCD_BACKLIGHT_PIN, HIGH);
+#else
   ledcAttach(Config::LCD_BACKLIGHT_PIN, Config::LCD_BACKLIGHT_FREQUENCY,
              Config::LCD_BACKLIGHT_RESOLUTION);
   ledcWrite(Config::LCD_BACKLIGHT_PIN, Config::LCD_BACKLIGHT_DUTYFACTOR);
   Set_Backlight(LCD_Backlight); // 0~100
+#endif
 }
 
 void Set_Backlight(uint8_t Light) {
+#ifdef BOARD_T_DECK
+  digitalWrite(Config::LCD_BACKLIGHT_PIN, Light > 0 ? HIGH : LOW);
+#else
   if (Light > Backlight_MAX)
     printf("Set Backlight parameters in the range of 0 to 100 \r\n");
   else {
@@ -225,5 +247,6 @@ void Set_Backlight(uint8_t Light) {
       Backlight = 1024;
     ledcWrite(Config::LCD_BACKLIGHT_PIN, Backlight);
   }
+#endif
 }
 #endif

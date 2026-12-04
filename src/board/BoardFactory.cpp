@@ -30,6 +30,8 @@
 #include "Waveshare.h"
 #elif defined(BOARD_LEDMATRIX1) || defined(BOARD_LEDMATRIX2)
 #include "LEDMatrixBoard.h"
+#elif defined(BOARD_T_DECK)
+#include "T_Deck.h"
 #elif defined(BOARD_ESP32_C3)
 #include "ESP32_C3.h"
 #elif defined(BOARD_LINUX)
@@ -50,6 +52,8 @@ BoardDriver *create() {
   return new Waveshare();
 #elif defined(BOARD_LEDMATRIX1) || defined(BOARD_LEDMATRIX2)
   return new LEDMatrixBoard();
+#elif defined(BOARD_T_DECK)
+  return new T_Deck();
 #elif defined(BOARD_ESP32_C3)
   return new ESP32_C3();
 #elif defined(BOARD_LINUX)

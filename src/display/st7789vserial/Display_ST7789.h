@@ -14,7 +14,11 @@
 #define LCD_WIDTH 240  // LCD width
 #define LCD_HEIGHT 320 // LCD height
 
+#ifdef BOARD_T_DECK
+#define SPIFreq Config::LCD_SPI_FREQ
+#else
 #define SPIFreq 80000000
+#endif
 #define EXAMPLE_PIN_NUM_MISO -1
 #define EXAMPLE_PIN_NUM_MOSI 45
 #define EXAMPLE_PIN_NUM_SCLK 40

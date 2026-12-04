@@ -104,6 +104,11 @@
 #define USE_I2SSOUND
 #define USE_PSRAM
 #define USE_WIFI
+#elif defined(BOARD_T_DECK)
+#define USE_ST7789VSERIAL
+#define USE_NOFS
+#define USE_NOJOYSTICK
+#define USE_NOSOUND
 #elif defined(BOARD_ESP32_C3)
 #define USE_NODISPLAY
 #define USE_NOFS
@@ -474,6 +479,59 @@ struct Config {
       "695ba701-a48c-43f6-9028-3c885771f19f";
   static constexpr const char *CHARACTERISTIC_UUID =
       "3b05e9bf-086f-4b56-9c37-7b7eeb30b28b";
+};
+
+#elif defined(BOARD_T_DECK)
+
+struct Config {
+  // --- constants to be defined for each board ---
+
+  // delay until next display refresh
+  static const uint8_t REFRESHDELAY = 11;
+
+  // --- driver specific constants ---
+
+  // power / peripherals
+  static const uint8_t PWR_ON = 10;  // must be HIGH (keyboard, peripherals)
+  static const uint8_t LORA_CS = 9;  // keep HIGH (shared SPI bus)
+  static const adc_channel_t BAT_ADC = ADC_CHANNEL_3; // GPIO4
+  static const gpio_num_t WAKEUP_PIN = GPIO_NUM_0;    // trackball click
+
+  // filesystem
+  static constexpr const char *PATH = "c64/";
+  static constexpr const char *CONFIGFILE = ".config.json";
+
+  // display driver
+  static const uint16_t LCDWIDTH = 320;
+  static const uint16_t LCDHEIGHT = 240;
+
+  // ST7789VSerial (SPI bus shared with the SD card)
+  static const int8_t MISO = 38;
+  static const uint8_t MOSI = 41;
+  static const uint8_t SCLK = 40;
+  static const uint8_t LCD_CS = 12;
+  static const uint8_t LCD_DC = 11;
+  static const int8_t LCD_RST = -1;
+  static const uint8_t LCD_BACKLIGHT_PIN = 42;
+  static const uint32_t LCD_SPI_FREQ = 40000000;
+
+  // SDCard
+  static const uint8_t SD_CS_PIN = 39;
+
+  // keyboard (ESP32-C3 on I2C)
+  static const uint8_t I2C_SDA = 18;
+  static const uint8_t I2C_SCL = 8;
+  static const uint8_t KB_ADDR = 0x55;
+
+  // trackball
+  static const uint8_t TB_UP = 3;
+  static const uint8_t TB_DOWN = 15;
+  static const uint8_t TB_LEFT = 1;
+  static const uint8_t TB_RIGHT = 2;
+  static const uint8_t TB_PRESS = 0;
+
+  // sound
+  static const uint8_t DEFAULT_VOLUME = 0;
 };
 
 #elif defined(BOARD_ESP32_C3)
