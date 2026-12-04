@@ -170,6 +170,9 @@ void C64Emu::loop() {
   PlatformManager::getInstance().lock();
   cpu.vic.refresh();
   PlatformManager::getInstance().unlock();
+#ifdef BOARD_T_DECK
+  setScreenshotSource(cpu.vic.getBitmap(), cpu.vic.vicreg[0x20]);
+#endif
   cpu.keyboard->syncAndCreateAttachWinSDL();
   PlatformManager::getInstance().feedWDT();
   PlatformManager::getInstance().waitMS(Config::REFRESHDELAY);

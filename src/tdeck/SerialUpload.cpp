@@ -2,9 +2,12 @@
 #include "../Config.h"
 #ifdef BOARD_T_DECK
 #include "SerialUpload.h"
+#include "../display/DisplayDriver.h"
 #include "../platform/PlatformManager.h"
+#include <atomic>
 #include <Arduino.h>
 #include <SD.h>
+#include <cstring>
 #include <string>
 
 namespace {
@@ -152,6 +155,42 @@ void cmdPut(uint32_t size, uint32_t crcExpected, const std::string &name) {
   }
 }
 
+std::atomic<const uint8_t *> shotBitmap{nullptr};
+std::atomic<uint8_t> shotFrame{0};
+
+void cmdShot() {
+  const uint8_t *bm = shotBitmap.load();
+  if (!bm) {
+    reply("ERR no picture yet");
+    return;
+  }
+  char line[8 + 2 * 320 + 2];
+  int n = snprintf(line, sizeof(line), "SHOT 320 200 %u", shotFrame.load());
+  for (int i = 0; i < 16; i++) {
+    n += snprintf(line + n, sizeof(line) - n, " %04x",
+                  DisplayDriver::paletteColor(i));
+  }
+  reply("%s", line);
+  static const char hex[] = "0123456789abcdef";
+  for (int y = 0; y < 200; y++) {
+    // one write per line, so log output of other tasks cannot split it
+    int p = 0;
+    memcpy(line, "T64:D ", 6);
+    p = 6;
+    for (int x = 0; x < 320; x += 2) {
+      // two pixels per byte (colour indices are 0..15)
+      uint8_t v = (uint8_t)(((bm[y * 320 + x] & 15) << 4) |
+                            (bm[y * 320 + x + 1] & 15));
+      line[p++] = hex[v >> 4];
+      line[p++] = hex[v & 15];
+    }
+    line[p++] = '\n';
+    Serial.write((const uint8_t *)line, p);
+  }
+  Serial.flush();
+  reply("END");
+}
+
 void uploadTask(void *) {
   Serial.setTimeout(200);
   std::string line;
@@ -172,6 +211,8 @@ void uploadTask(void *) {
     }
     if (line == "T64LS") {
       cmdList();
+    } else if (line == "T64SHOT") {
+      cmdShot();
     } else if (line.rfind("T64RM ", 0) == 0) {
       cmdRemove(line.substr(6));
     } else if (line.rfind("T64PUT ", 0) == 0) {
@@ -188,6 +229,11 @@ void uploadTask(void *) {
   }
 }
 } // namespace
+
+void setScreenshotSource(const uint8_t *bitmap, uint8_t frameColor) {
+  shotBitmap.store(bitmap);
+  shotFrame.store(frameColor & 15);
+}
 
 void startSerialUpload() {
   xTaskCreatePinnedToCore(uploadTask, "t64upload", 6144, nullptr, 1, nullptr,

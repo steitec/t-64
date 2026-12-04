@@ -30,10 +30,11 @@ void flushScreen(TextRenderer &s) {
 }
 
 void header(TextRenderer &s, const char *right) {
-  s.text(0, 0, " T-64                                   ", COL_BG, COL_FG,
+  // inverted bar: light background, dark text
+  s.text(0, 0, " T-64                                   ", COL_FG, COL_BG,
          true);
   if (right && *right) {
-    s.text(39 - (int)strlen(right), 0, right, COL_BG, COL_FG, true);
+    s.text(39 - (int)strlen(right), 0, right, COL_FG, COL_BG, true);
   }
 }
 } // namespace

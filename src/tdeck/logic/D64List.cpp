@@ -18,7 +18,7 @@ std::string displayName(const std::string &file) {
   std::string d = file;
   std::replace(d.begin(), d.end(), '_', ' ');
   if (d.size() > DISPLAY_MAX) {
-    d = d.substr(0, DISPLAY_MAX - 1) + "~";
+    d = d.substr(0, DISPLAY_MAX - 1) + ">"; // C64 font has no "~"
   }
   return d;
 }

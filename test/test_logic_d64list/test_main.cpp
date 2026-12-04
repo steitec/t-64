@@ -31,7 +31,7 @@ void test_strips_extension_for_file() {
 void test_display_replaces_underscores_and_truncates_to_38() {
   auto l = buildD64List({"Defender_of_the_Crown_(FCS)_S1.d64",
                          "a_very_long_name_that_does_not_fit_on_one_line_at_all.d64"});
-  TEST_ASSERT_EQUAL_STRING("a very long name that does not fit on~", l[0].display.c_str());
+  TEST_ASSERT_EQUAL_STRING("a very long name that does not fit on>", l[0].display.c_str());
   TEST_ASSERT_EQUAL_STRING("Defender of the Crown (FCS) S1", l[1].display.c_str());
 }
 void test_long_name_over_16_chars_loadable() {

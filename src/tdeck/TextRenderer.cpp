@@ -3,6 +3,7 @@
 #ifdef BOARD_T_DECK
 #include "TextRenderer.h"
 #include "../display/DisplayDriver.h"
+#include "SerialUpload.h"
 #include "logic/TextLogic.h"
 #include <cstring>
 #include <esp_heap_caps.h>
@@ -44,5 +45,6 @@ void TextRenderer::text(int col, int row, const char *s, uint8_t fg,
 void TextRenderer::flush(uint8_t frameColor) {
   display->drawBitmap(bitmap);
   display->drawFrame(frameColor & 15);
+  setScreenshotSource(bitmap, frameColor);
 }
 #endif

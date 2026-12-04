@@ -53,6 +53,9 @@ protected:
       c64_grey2,  c64_lightgreen, c64_lightblue, c64_grey3};
 
 public:
+  // RGB565 value of a C64 colour index (e.g. for screenshots)
+  static uint16_t paletteColor(uint8_t idx) { return c64Colors[idx & 15]; }
+
   /**
    * @brief Initializes the display hardware.
    *
