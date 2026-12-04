@@ -50,6 +50,9 @@ void core0Task(void *param) {
 }
 
 void setup() {
+#ifdef BOARD_T_DECK
+  Serial.setRxBufferSize(8192); // game upload over USB (tdeck/SerialUpload)
+#endif
   Serial.begin(115200);
   vTaskDelay(pdMS_TO_TICKS(500));
   xTaskCreatePinnedToCore(core0Task, "core0Task", 8192, nullptr, 1,

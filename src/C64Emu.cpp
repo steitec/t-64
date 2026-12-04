@@ -15,6 +15,7 @@
  http://www.gnu.org/licenses/.
 */
 #ifdef BOARD_T_DECK
+#include "tdeck/SerialUpload.h"
 #include "tdeck/TBootMode.h"
 #endif
 #include "C64Emu.h"
@@ -135,6 +136,9 @@ void C64Emu::setup() {
 
   // init CPU
   cpu.init(ram, charset_rom);
+#ifdef BOARD_T_DECK
+  startSerialUpload(); // SD card is mounted by now (floppy init)
+#endif
 
 // set RAM pointer for WiFi upload functionality
 #if defined(USE_WIFI)
