@@ -14,6 +14,9 @@
  For the complete text of the GNU General Public License see
  http://www.gnu.org/licenses/.
 */
+#ifdef BOARD_T_DECK
+#include "tdeck/TBootMode.h"
+#endif
 #include "C64Emu.h"
 #include "Config.h"
 #include "OtaManager.h"
@@ -89,6 +92,10 @@ void C64Emu::cpuCode(void *parameter) {
 
 void C64Emu::setup() {
   PlatformManager::getInstance().log(LOG_INFO, TAG, "start setup...");
+#ifdef BOARD_T_DECK
+  PlatformManager::getInstance().log(LOG_INFO, TAG, "T-Boot mode: %s",
+                                     tdeckUnderTBoot() ? "yes" : "no");
+#endif
 
   // init board
   board = Board::create();
