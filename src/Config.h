@@ -108,7 +108,7 @@
 #define USE_ST7789VSERIAL
 #define USE_SDCARDSPI
 #define USE_TRACKBALLJOYSTICK
-#define USE_NOSOUND
+#define USE_I2SSOUND
 #elif defined(BOARD_ESP32_C3)
 #define USE_NODISPLAY
 #define USE_NOFS
@@ -531,8 +531,11 @@ struct Config {
   static const uint8_t TB_RIGHT = 2;
   static const uint8_t TB_PRESS = 0;
 
-  // sound
-  static const uint8_t DEFAULT_VOLUME = 0;
+  // sound (MAX98357A)
+  static const uint8_t DEFAULT_VOLUME = 64;
+  static const uint8_t I2S_BCLK = 7;
+  static const uint8_t I2S_LRC = 5;
+  static const uint8_t I2S_DOUT = 6;
 };
 
 #elif defined(BOARD_ESP32_C3)
