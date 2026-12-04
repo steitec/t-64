@@ -19,7 +19,9 @@
 
 #include "../Config.h"
 #ifdef USE_TDECK_KEYBOARD
+#include "../tdeck/logic/KeyLatch.h"
 #include "../tdeck/logic/KeyMap.h"
+#include <freertos/FreeRTOS.h>
 #include "KeyboardDriver.h"
 #include <atomic>
 #include <cstdint>
@@ -30,6 +32,8 @@
 class TDeckKB : public KeyboardDriver {
 public:
   static constexpr uint8_t KEY_HOLD_SCANS = 6;
+  // keys from the menu: held longer, the C64 may need a moment to resume
+  static constexpr uint8_t INJECTED_HOLD_SCANS = 12;
 
   void init() override;
   void scanKeyboard() override;
@@ -39,17 +43,21 @@ public:
 
   // press a key that the T-Deck keyboard cannot produce (used by the menu)
   void injectSpecialKey(SpecialKey k);
+  // drop pending and held keys (menu open/close)
+  void releaseAll();
   // last typed character for the menu (0 = none); clears it
   uint8_t takeMenuChar() { return menuChar.exchange(0); }
 
 private:
   static void pollTask(void *param);
-  void press(const C64Key &key);
+  void press(const C64Key &key, uint8_t scans);
+  void publish(); // latch -> dc00/dc01/shiftctrl (with mux held)
 
   std::atomic<uint8_t> dc00{0xff};
   std::atomic<uint8_t> dc01{0xff};
   std::atomic<uint8_t> shiftctrl{0};
-  std::atomic<uint8_t> holdCnt{0};
+  KeyLatch latch;
+  portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
   std::atomic<uint16_t> pending{0}; // 0x100 | char, filled by pollTask
   std::atomic<uint8_t> menuChar{0};
   bool present = false;

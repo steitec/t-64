@@ -28,6 +28,8 @@ private:
   int pickGame();
   // attach a game and apply its joystick port
   bool attachGame(const std::string &file, bool defaultPort2);
+  // list + attach; on failure a hint and back to the list; true = attached
+  bool chooseAndAttach(bool defaultPort2);
   void runInGameMenu();
   // special key list; returns the chosen key index or -1
   int pickSpecialKey();

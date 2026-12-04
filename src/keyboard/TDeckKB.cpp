@@ -54,7 +54,13 @@ void TDeckKB::pollTask(void *param) {
   }
 }
 
-void TDeckKB::press(const C64Key &key) {
+void TDeckKB::publish() {
+  dc00.store(latch.dc00());
+  dc01.store(latch.dc01());
+  shiftctrl.store(latch.shiftctrl());
+}
+
+void TDeckKB::press(const C64Key &key, uint8_t scans) {
   if (!key.valid) {
     return;
   }
@@ -65,29 +71,35 @@ void TDeckKB::press(const C64Key &key) {
     ExtCmdQueue::getInstance().push(cmd);
     return;
   }
-  shiftctrl.store(key.shiftctrl);
-  dc00.store(key.dc00);
-  dc01.store(key.dc01);
-  holdCnt.store(KEY_HOLD_SCANS);
+  portENTER_CRITICAL(&mux);
+  latch.press(key, scans);
+  publish();
+  portEXIT_CRITICAL(&mux);
 }
 
-void TDeckKB::injectSpecialKey(SpecialKey k) { press(mapSpecialKey(k)); }
+void TDeckKB::injectSpecialKey(SpecialKey k) {
+  press(mapSpecialKey(k), INJECTED_HOLD_SCANS);
+}
+
+void TDeckKB::releaseAll() {
+  pending.store(0);
+  menuChar.store(0);
+  portENTER_CRITICAL(&mux);
+  latch.releaseAll();
+  publish();
+  portEXIT_CRITICAL(&mux);
+}
 
 void TDeckKB::scanKeyboard() {
   uint16_t p = pending.exchange(0);
   if (p != 0) {
-    press(mapTDeckChar((uint8_t)(p & 0xff)));
+    press(mapTDeckChar((uint8_t)(p & 0xff)), KEY_HOLD_SCANS);
     return;
   }
-  uint8_t cnt = holdCnt.load();
-  if (cnt > 0) {
-    if (--cnt == 0) {
-      dc00.store(0xff);
-      dc01.store(0xff);
-      shiftctrl.store(0);
-    }
-    holdCnt.store(cnt);
-  }
+  portENTER_CRITICAL(&mux);
+  latch.tick();
+  publish();
+  portEXIT_CRITICAL(&mux);
 }
 
 #endif

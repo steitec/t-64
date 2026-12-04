@@ -55,8 +55,7 @@ void TDeckMenu::loop() {
   if (!startupDone) {
     startupDone = true;
     halt();
-    int idx = pickGame();
-    if (idx >= 0 && attachGame(games[idx].file, true)) {
+    if (chooseAndAttach(true)) {
       autostart = Autostart::WaitReady;
       autostartSince = millis();
     }
@@ -73,13 +72,13 @@ void TDeckMenu::halt() {
   vTaskDelay(pdMS_TO_TICKS(30)); // let the CPU task reach its halt check
   click.reset(tb->buttonDown());
   int dy, dx;
-  nav(dy, dx);        // drop pulses from before
-  kb->takeMenuChar(); // and old key presses
+  nav(dy, dx);      // drop pulses from before
+  kb->releaseAll(); // and old key presses
 }
 
 void TDeckMenu::resume() {
   // keys pressed in the menu must not reach the C64
-  kb->takeMenuChar();
+  kb->releaseAll();
   tb->takeMenuRequest();
   cpu->cpuhalted = false;
 }
@@ -186,6 +185,38 @@ bool TDeckMenu::attachGame(const std::string &file, bool defaultPort2) {
     }
   }
   return ok;
+}
+
+bool TDeckMenu::chooseAndAttach(bool defaultPort2) {
+  std::string previous = currentGame;
+  while (true) {
+    int idx = pickGame();
+    if (idx < 0) {
+      return false;
+    }
+    if (attachGame(games[idx].file, defaultPort2)) {
+      return true;
+    }
+    // Floppy::attach drops the old disk first: put it back
+    if (!previous.empty()) {
+      attachGame(previous, false);
+    }
+    screen.clear(COL_BG);
+    header(screen, "");
+    screen.text(1, 3, "Diskette nicht ladbar:", COL_FG, COL_BG);
+    screen.text(1, 5, games[idx].display.c_str(), COL_HI, COL_BG);
+    screen.text(1, 7, "Datei beschaedigt oder kein D64?", COL_FG, COL_BG);
+    screen.text(0, 24, " Klick/Enter: zurueck zur Liste", COL_FG, COL_BG);
+    flushScreen(screen);
+    while (true) {
+      vTaskDelay(pdMS_TO_TICKS(20));
+      PlatformManager::getInstance().feedWDT();
+      uint8_t ch = kb->takeMenuChar();
+      if (clicked() || ch == 0x0d || cancelKey(ch)) {
+        break;
+      }
+    }
+  }
 }
 
 std::string TDeckMenu::itemText(MenuItem m) {
@@ -325,14 +356,9 @@ void TDeckMenu::runInGameMenu() {
       pendingKey = pickSpecialKey();
       done = pendingKey >= 0;
       break;
-    case MenuItem::ChangeDisk: {
-      int idx = pickGame();
-      if (idx >= 0) {
-        attachGame(games[idx].file, false);
-        done = true;
-      }
+    case MenuItem::ChangeDisk:
+      done = chooseAndAttach(false);
       break;
-    }
     case MenuItem::JoyPort:
       cpu->joystickmode = togglePort(cpu->joystickmode);
       if (!currentGame.empty()) {

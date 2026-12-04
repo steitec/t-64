@@ -10,7 +10,8 @@ struct D64Entry {
   std::string display; // for the list: '_' -> ' ', at most 38 characters
 };
 
-// keeps *.d64 (case-insensitive), skips dot files, sorts case-insensitive,
+// keeps loadable *.d64 (case-insensitive), skips dot files, sorts
+// case-insensitive,
 // returns at most maxEntries entries
 std::vector<D64Entry> buildD64List(const std::vector<std::string> &names,
                                    size_t maxEntries = 512);

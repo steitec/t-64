@@ -35,6 +35,9 @@ std::vector<D64Entry> buildD64List(const std::vector<std::string> &names,
       continue;
     }
     std::string file = n.substr(0, n.size() - 4);
+    if (!d64NameLoadable(file)) {
+      continue; // ExtCmd/attach could not take this name
+    }
     out.push_back({file, displayName(file)});
   }
   std::sort(out.begin(), out.end(), [](const D64Entry &a, const D64Entry &b) {

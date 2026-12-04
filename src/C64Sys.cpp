@@ -775,7 +775,12 @@ void C64Sys::run() {
   while (true) {
     // cpu halted?
     if (cpuhalted) {
+#ifdef BOARD_T_DECK
+      // resume quickly after the menu (keys injected there are short)
+      PlatformManager::getInstance().waitMS(5);
+#else
       PlatformManager::getInstance().waitMS(500);
+#endif
       check4extcmd();
       continue;
     }

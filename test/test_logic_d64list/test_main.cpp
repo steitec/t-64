@@ -69,6 +69,12 @@ void test_caps_at_max_entries() {
 }
 void test_empty_input() { TEST_ASSERT_EQUAL(0, buildD64List({}).size()); }
 
+void test_unloadable_long_names_skipped() {
+  auto l = buildD64List({std::string(241, 'x') + ".d64", "ok.d64"});
+  TEST_ASSERT_EQUAL(1, l.size());
+  TEST_ASSERT_EQUAL_STRING("ok", l[0].file.c_str());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_filters_non_d64);
@@ -83,5 +89,6 @@ int main() {
   RUN_TEST(test_bare_extension_skipped);
   RUN_TEST(test_caps_at_max_entries);
   RUN_TEST(test_empty_input);
+  RUN_TEST(test_unloadable_long_names_skipped);
   return UNITY_END();
 }
