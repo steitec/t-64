@@ -25,6 +25,8 @@
 #include "SDMMCFile.h"
 #elif defined(USE_SDCARDCYD)
 #include "SDCardCYD.h"
+#elif defined(USE_SDCARDSPI)
+#include "SDCardSPI.h"
 #elif defined(USE_LINUXFS)
 #include "LinuxFile.h"
 #elif defined(USE_NOFS)
@@ -39,6 +41,8 @@ std::unique_ptr<FileDriver> create() {
   return std::make_unique<SDMMCFile>();
 #elif defined(USE_SDCARDCYD)
   return std::make_unique<SDCardCYD>();
+#elif defined(USE_SDCARDSPI)
+  return std::make_unique<SDCardSPI>();
 #elif defined(USE_LINUXFS)
   return std::make_unique<LinuxFile>();
 #elif defined(USE_NOFS)

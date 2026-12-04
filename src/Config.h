@@ -106,7 +106,7 @@
 #define USE_WIFI
 #elif defined(BOARD_T_DECK)
 #define USE_ST7789VSERIAL
-#define USE_NOFS
+#define USE_SDCARDSPI
 #define USE_NOJOYSTICK
 #define USE_NOSOUND
 #elif defined(BOARD_ESP32_C3)
@@ -517,6 +517,7 @@ struct Config {
 
   // SDCard
   static const uint8_t SD_CS_PIN = 39;
+  static const uint32_t SD_SPI_FREQ = 20000000;
 
   // keyboard (ESP32-C3 on I2C)
   static const uint8_t I2C_SDA = 18;
