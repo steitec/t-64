@@ -1,0 +1,48 @@
+// t-64: trackball pulses -> C64 joystick bits (GPL-3.0)
+#include "TrackballLogic.h"
+
+namespace {
+constexpr uint8_t opposite(uint8_t d) { return d ^ 1; } // up<->down, left<->right
+} // namespace
+
+TrackballLogic::TrackballLogic(uint32_t holdMs, uint32_t menuMs)
+    : holdMs(holdMs), menuMs(menuMs) {}
+
+void TrackballLogic::pulse(TbDir d, uint32_t nowMs) {
+  uint8_t i = (uint8_t)d;
+  dirActive[i] = true;
+  dirTime[i] = nowMs;
+  dirActive[opposite(i)] = false;
+}
+
+void TrackballLogic::button(bool down, uint32_t nowMs) {
+  if (down && !pressed) {
+    pressTime = nowMs;
+    menuFired = false;
+  }
+  pressed = down;
+}
+
+uint8_t TrackballLogic::joyBits(uint32_t nowMs) const {
+  uint8_t bits = 0xff;
+  for (uint8_t i = 0; i < 4; i++) {
+    if (dirActive[i] && (uint32_t)(nowMs - dirTime[i]) <= holdMs) {
+      bits &= (uint8_t) ~(1 << i);
+    }
+  }
+  if (pressed && !menuFired) {
+    if ((uint32_t)(nowMs - pressTime) >= menuMs) {
+      menuFired = true;
+      menuRequest = true;
+    } else {
+      bits &= (uint8_t) ~(1 << 4);
+    }
+  }
+  return bits;
+}
+
+bool TrackballLogic::takeMenuRequest() {
+  bool r = menuRequest;
+  menuRequest = false;
+  return r;
+}
