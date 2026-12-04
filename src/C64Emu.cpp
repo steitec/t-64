@@ -140,7 +140,7 @@ void C64Emu::setup() {
   cpu.init(ram, charset_rom);
 #ifdef BOARD_T_DECK
   startSerialUpload(); // SD card is mounted by now (floppy init)
-  tdeckMenu.init(&cpu);
+  tdeckMenu.init(&cpu, board);
 #endif
 
 // set RAM pointer for WiFi upload functionality

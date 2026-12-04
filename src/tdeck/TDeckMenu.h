@@ -2,43 +2,59 @@
 #ifndef TDECK_TDECKMENU_H
 #define TDECK_TDECKMENU_H
 #ifdef BOARD_T_DECK
+#include "Settings.h"
 #include "TextRenderer.h"
+#include "logic/ClickDetector.h"
 #include "logic/D64List.h"
+#include "logic/MenuModel.h"
 #include <cstdint>
+#include <string>
 #include <vector>
 
 class C64Sys;
+class BoardDriver;
 class TrackballJoystick;
 class TDeckKB;
 
 class TDeckMenu {
 public:
-  void init(C64Sys *cpu);
-  // called from C64Emu::loop() (core 0) on every refresh
+  void init(C64Sys *cpu, BoardDriver *board);
+  // called from C64Emu::loop() (core 0) before every refresh
   void loop();
 
 private:
   enum class Autostart { Idle, WaitReady, WaitLoaded };
-  // shows the list; true = a disk was attached (autostart wanted)
-  bool runGamePicker(bool autostart);
+  // list of games; returns the index or -1 (cancelled / no games)
+  int pickGame();
+  // attach a game and apply its joystick port
+  bool attachGame(const std::string &file, bool defaultPort2);
   void runInGameMenu();
+  // special key list; returns the chosen key index or -1
+  int pickSpecialKey();
+  void drawMenu(const std::vector<MenuItem> &items, int sel);
+  std::string itemText(MenuItem m);
+  void halt();
+  void resume();
   void pollAutostart();
   void readGames();
-  // input while the menu is shown: -1 up, +1 down, 0 none
-  int navStep();
+  void nav(int &dy, int &dx); // trackball pulses since last call
   bool clicked();
+  bool cancelKey(uint8_t ch) const;
 
   C64Sys *cpu = nullptr;
+  BoardDriver *board = nullptr;
   TrackballJoystick *tb = nullptr;
   TDeckKB *kb = nullptr;
   TextRenderer screen;
+  Settings settings;
   std::vector<D64Entry> games;
+  std::string currentGame;
   bool startupDone = false;
   Autostart autostart = Autostart::Idle;
   int readyRow = -1;
   uint32_t autostartSince = 0;
-  bool lastButton = false;
-  int navAcc = 0;
+  ClickDetector click;
+  int pickSel = 0;
 };
 #endif
 #endif // TDECK_TDECKMENU_H

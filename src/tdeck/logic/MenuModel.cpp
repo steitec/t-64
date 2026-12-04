@@ -1,0 +1,41 @@
+// t-64: in-game menu model and settings helpers (GPL-3.0)
+#include "MenuModel.h"
+#include <cstdio>
+
+std::vector<MenuItem> menuItems(bool underTBoot) {
+  std::vector<MenuItem> m = {MenuItem::Continue,  MenuItem::SpecialKeys,
+                             MenuItem::ChangeDisk, MenuItem::JoyPort,
+                             MenuItem::Volume,     MenuItem::TrackballHold,
+                             MenuItem::Reset,      MenuItem::PowerOff};
+  if (underTBoot) {
+    m.push_back(MenuItem::BackToTBoot);
+  }
+  return m;
+}
+
+const char *specialKeyLabel(SpecialKey k) {
+  static const char *labels[SPECIAL_KEY_COUNT] = {
+      "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8",
+      "RUN/STOP", "RESTORE", "C= (Commodore)", "CTRL",
+      "CRSR hoch", "CRSR runter", "CRSR links", "CRSR rechts",
+      "CLR/HOME", "SHIFT+RUN/STOP (Laden)"};
+  int i = (int)k;
+  return (i >= 0 && i < SPECIAL_KEY_COUNT) ? labels[i] : "?";
+}
+
+std::string gamePortKey(const std::string &file) {
+  uint32_t h = 2166136261u; // FNV-1a
+  for (unsigned char c : file) {
+    h = (h ^ c) * 16777619u;
+  }
+  char key[12];
+  snprintf(key, sizeof(key), "p%08x", (unsigned)h);
+  return key;
+}
+
+int adjustSetting(int value, int dir, int step, int min, int max) {
+  int v = value + dir * step;
+  return v < min ? min : (v > max ? max : v);
+}
+
+uint8_t togglePort(uint8_t port) { return port == 2 ? 1 : 2; }

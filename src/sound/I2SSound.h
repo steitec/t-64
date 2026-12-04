@@ -31,6 +31,10 @@ public:
   void init() override {
     i2s_chan_config_t chan_cfg =
         I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+#ifdef BOARD_T_DECK
+    chan_cfg.auto_clear = true; // silence instead of a looping buffer when
+                                // the emulation pauses (menu)
+#endif
     ESP_ERROR_CHECK(i2s_new_channel(&chan_cfg, &tx_channel, NULL));
 
     i2s_std_config_t std_cfg = {

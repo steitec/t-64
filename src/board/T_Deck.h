@@ -20,10 +20,14 @@
 #include "../Config.h"
 #ifdef BOARD_T_DECK
 #include "BoardDriver.h"
+#include "CalibrateBattery.h"
+#include <esp_sleep.h>
 #include <driver/gpio.h>
 #include <esp32-hal-cpu.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
-class T_Deck : public BoardDriver {
+class T_Deck : public BoardDriver, CalibrateBattery {
 public:
   void init() override {
     setCpuFrequencyMhz(240);
@@ -40,9 +44,33 @@ public:
       gpio_set_direction(pin, GPIO_MODE_OUTPUT);
       gpio_set_level(pin, 1);
     }
+    calibrateBattery();
   }
-  uint16_t getBatteryVoltage() override { return 0; }
-  void powerOff() override {}
+  // millivolts at the battery (ADC GPIO4 behind a 1:2 divider); 0 = unknown
+  uint16_t getBatteryVoltage() override {
+    if (!adc_handle) {
+      return 0;
+    }
+    int raw = 0, mv = 0;
+    adc_oneshot_read(adc_handle, Config::BAT_ADC, &raw);
+    if (!adc_cali_handle ||
+        adc_cali_raw_to_voltage(adc_cali_handle, raw, &mv) != ESP_OK) {
+      return 0;
+    }
+    return (uint16_t)(mv * 2);
+  }
+
+  // display off, deep sleep; a trackball click wakes the T-Deck again
+  // (wake from deep sleep restarts t-64, also under T-Boot)
+  void powerOff() override {
+    gpio_set_level((gpio_num_t)Config::LCD_BACKLIGHT_PIN, 0);
+    while (gpio_get_level(Config::WAKEUP_PIN) == 0) {
+      vTaskDelay(pdMS_TO_TICKS(10)); // wait until the click is released
+    }
+    vTaskDelay(pdMS_TO_TICKS(100));
+    esp_sleep_enable_ext0_wakeup(Config::WAKEUP_PIN, 0);
+    esp_deep_sleep_start();
+  }
 };
 
 #endif
