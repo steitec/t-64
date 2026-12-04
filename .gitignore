@@ -11,3 +11,5 @@ c64textterm
 c64mac
 c64prgs
 __pycache__
+.superpowers/
+.pio/
