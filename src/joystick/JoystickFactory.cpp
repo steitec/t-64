@@ -26,6 +26,8 @@
 #include "ArduinoJoystickCYD.h"
 #elif defined(USE_C64JOYSTICK)
 #include "C64Joystick.h"
+#elif defined(USE_TRACKBALLJOYSTICK)
+#include "TrackballJoystick.h"
 #elif defined(USE_NOJOYSTICK)
 #include "NoJoystick.h"
 #elif defined(USE_SDLJOYSTICK)
@@ -44,6 +46,8 @@ JoystickDriver *create() {
   return new C64Joystick();
 #elif defined(USE_SDLJOYSTICK)
   return new SDLJoystick();
+#elif defined(USE_TRACKBALLJOYSTICK)
+  return new TrackballJoystick();
 #elif defined(USE_NOJOYSTICK)
   return new NoJoystick();
 #endif

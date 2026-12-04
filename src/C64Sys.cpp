@@ -913,7 +913,11 @@ void C64Sys::init(uint8_t *ram, const uint8_t *charrom) {
   this->charrom = charrom;
   this->externalCmds = new ExternalCmds();
   this->hooks = new Hooks();
+#ifdef BOARD_T_DECK
+  joystickmode = 2; // trackball in port 2 (changeable in the menu)
+#else
   joystickmode = 0;
+#endif
   kbjoystickmode = 0;
   deactivateTemp = false;
   numofcycles = 0;

@@ -107,7 +107,7 @@
 #elif defined(BOARD_T_DECK)
 #define USE_ST7789VSERIAL
 #define USE_SDCARDSPI
-#define USE_NOJOYSTICK
+#define USE_TRACKBALLJOYSTICK
 #define USE_NOSOUND
 #elif defined(BOARD_ESP32_C3)
 #define USE_NODISPLAY
