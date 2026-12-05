@@ -29,6 +29,7 @@
 #include "joystick/JoystickDriver.h"
 #include "joystick/JoystickFactory.h"
 #include "keyboard/KeyboardDriver.h"
+#include "keyboard/KeyMatrix.h"
 #include "keyboard/KeyboardFactory.h"
 #include "nlohmann/json.hpp"
 #include "platform/PlatformManager.h"
@@ -52,57 +53,15 @@ static const char *TAG = "C64Sys";
 // "(cia1.ciareg[0x00] & ddra) | (input & ~ddra);"
 
 uint8_t C64Sys::getDC01(uint8_t dc00, bool xchgports) {
-  uint8_t kbcodedc01 =
-      xchgports ? keyboard->getKBCodeDC00() : keyboard->getKBCodeDC01();
-  uint8_t kbcodedc00 =
-      xchgports ? keyboard->getKBCodeDC01() : keyboard->getKBCodeDC00();
+  // dc00: lines driven on the other port (rows on $DC00, or columns on $DC01
+  // for a reverse scan with xchgports)
+  uint8_t row = keyboard->getKBCodeDC00();
+  uint8_t col = keyboard->getKBCodeDC01();
   if (actInGameKeycodeChosen.load(std::memory_order_acquire) && (!xchgports)) {
-    kbcodedc00 = actInGameKeycode.dc00;
-    kbcodedc01 = actInGameKeycode.dc01;
+    row = actInGameKeycode.dc00;
+    col = actInGameKeycode.dc01;
   }
-  if (dc00 == 0) {
-    return kbcodedc01;
-  }
-  // key combined with a "special key" (shift, ctrl, commodore)?
-  if ((~dc00 & 2) &&
-      (keyboard->getShiftctrlcode() & 1)) { // *query* left shift key?
-    if (kbcodedc00 == 0xfd) {
-      // handle scan of key codes in the same "row"
-      return kbcodedc01 & 0x7f;
-    } else {
-      return 0x7f;
-    }
-  } else if ((~dc00 & 0x40) &&
-             (keyboard->getShiftctrlcode() & 1)) { // *query* right shift key?
-    if (kbcodedc00 == 0xbf) {
-      // handle scan of key codes in the same "row"
-      return kbcodedc01 & 0xef;
-    } else {
-      return 0xef;
-    }
-  } else if ((~dc00 & 0x80) &&
-             (keyboard->getShiftctrlcode() & 2)) { // *query* ctrl key?
-    if (kbcodedc00 == 0x7f) {
-      // handle scan of key codes in the same "row"
-      return kbcodedc01 & 0xfb;
-    } else {
-      return 0xfb;
-    }
-  } else if ((~dc00 & 0x80) &&
-             (keyboard->getShiftctrlcode() & 4)) { // *query* commodore key?
-    if (kbcodedc00 == 0x7f) {
-      // handle scan of key codes in the same "row"
-      return kbcodedc01 & 0xdf;
-    } else {
-      return 0xdf;
-    }
-  }
-  // query "main" key press
-  if (dc00 == kbcodedc00) {
-    return kbcodedc01;
-  } else {
-    return 0xff;
-  }
+  return scanKeyMatrix(dc00, row, col, keyboard->getShiftctrlcode(), xchgports);
 }
 
 uint8_t C64Sys::getMem(uint16_t addr) {
