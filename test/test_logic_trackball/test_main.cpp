@@ -26,9 +26,9 @@ void test_released_after_hold() {
 void test_repeat_pulse_extends() {
   TrackballLogic t(120);
   t.pulse(TbDir::Left, 0);
-  t.pulse(TbDir::Left, 100);
-  TEST_ASSERT_TRUE(active(t.joyBits(200), LEFT));
-  TEST_ASSERT_FALSE(active(t.joyBits(221), LEFT));
+  t.pulse(TbDir::Left, 110); // slow: plain hold again
+  TEST_ASSERT_TRUE(active(t.joyBits(220), LEFT));
+  TEST_ASSERT_FALSE(active(t.joyBits(231), LEFT));
 }
 void test_opposite_cancels_immediately() {
   TrackballLogic t(120);
@@ -91,6 +91,38 @@ void test_millis_wraparound() {
   TEST_ASSERT_TRUE(active(t.joyBits(10), UP)); // 42 ms later after wrap
 }
 
+void test_fast_pulses_hold_longer() {
+  TrackballLogic t(40);
+  t.pulse(TbDir::Right, 0);
+  TEST_ASSERT_FALSE(active(t.joyBits(41), RIGHT)); // single pulse: short
+  t.pulse(TbDir::Right, 80);                       // fast follow-up
+  TEST_ASSERT_TRUE(active(t.joyBits(80 + 150), RIGHT));
+  TEST_ASSERT_FALSE(active(t.joyBits(80 + 151), RIGHT));
+}
+void test_slow_pulses_stay_short() {
+  TrackballLogic t(40);
+  t.pulse(TbDir::Right, 0);
+  t.pulse(TbDir::Right, 101);
+  TEST_ASSERT_FALSE(active(t.joyBits(101 + 41), RIGHT));
+}
+void test_fast_hold_never_shorter_than_setting() {
+  TrackballLogic t(200);
+  t.pulse(TbDir::Up, 0);
+  t.pulse(TbDir::Up, 50);
+  TEST_ASSERT_TRUE(active(t.joyBits(250), UP));
+}
+void test_other_direction_does_not_count_as_fast() {
+  TrackballLogic t(40);
+  t.pulse(TbDir::Up, 0);
+  t.pulse(TbDir::Right, 50);
+  TEST_ASSERT_FALSE(active(t.joyBits(50 + 41), RIGHT));
+}
+void test_first_pulse_after_wrap_is_short() {
+  TrackballLogic t(40);
+  t.pulse(TbDir::Up, 50); // no earlier pulse: never fast
+  TEST_ASSERT_FALSE(active(t.joyBits(91), UP));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_idle_is_ff);
@@ -105,5 +137,10 @@ int main() {
   RUN_TEST(test_rapid_alternation_never_both_opposites);
   RUN_TEST(test_set_hold_ms);
   RUN_TEST(test_millis_wraparound);
+  RUN_TEST(test_fast_pulses_hold_longer);
+  RUN_TEST(test_slow_pulses_stay_short);
+  RUN_TEST(test_fast_hold_never_shorter_than_setting);
+  RUN_TEST(test_other_direction_does_not_count_as_fast);
+  RUN_TEST(test_first_pulse_after_wrap_is_short);
   return UNITY_END();
 }

@@ -10,9 +10,14 @@ TrackballLogic::TrackballLogic(uint32_t holdMs, uint32_t menuMs)
 
 void TrackballLogic::pulse(TbDir d, uint32_t nowMs) {
   uint8_t i = (uint8_t)d;
+  bool fast = hadPulse[i] && (uint32_t)(nowMs - lastPulse[i]) <= FAST_GAP_MS;
+  hadPulse[i] = true;
+  lastPulse[i] = nowMs;
   dirActive[i] = true;
   dirTime[i] = nowMs;
+  dirHold[i] = fast && FAST_HOLD_MS > holdMs ? FAST_HOLD_MS : holdMs;
   dirActive[opposite(i)] = false;
+  hadPulse[opposite(i)] = false; // reversing starts with a fine step
 }
 
 void TrackballLogic::button(bool down, uint32_t nowMs) {
@@ -26,7 +31,7 @@ void TrackballLogic::button(bool down, uint32_t nowMs) {
 uint8_t TrackballLogic::joyBits(uint32_t nowMs) const {
   uint8_t bits = 0xff;
   for (uint8_t i = 0; i < 4; i++) {
-    if (dirActive[i] && (uint32_t)(nowMs - dirTime[i]) <= holdMs) {
+    if (dirActive[i] && (uint32_t)(nowMs - dirTime[i]) <= dirHold[i]) {
       bits &= (uint8_t) ~(1 << i);
     }
   }

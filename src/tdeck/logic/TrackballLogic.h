@@ -5,12 +5,17 @@
 
 enum class TbDir : uint8_t { Up = 0, Down = 1, Left = 2, Right = 3 };
 
-// The trackball only sends pulses while it rolls. Each pulse holds its
-// direction for holdMs; a pulse in the opposite direction ends the old one at
-// once. A click is fire; holding it for menuMs requests the menu instead (fire
+// The trackball only sends pulses while it rolls. A single pulse holds its
+// direction for holdMs (fine steps); a pulse that follows the previous one in
+// the same direction within FAST_GAP_MS holds it for at least FAST_HOLD_MS, so
+// fast rolling keeps the joystick pressed without gaps (games that speed the
+// cursor up while held then cross the screen quickly). A pulse in the opposite
+// direction ends the old one at once. A click is fire; holding it for menuMs requests the menu instead (fire
 // is released then and stays released until the button goes up).
 class TrackballLogic {
 public:
+  static constexpr uint32_t FAST_GAP_MS = 100;
+  static constexpr uint32_t FAST_HOLD_MS = 150;
   explicit TrackballLogic(uint32_t holdMs = 120, uint32_t menuMs = 1000);
   void pulse(TbDir d, uint32_t nowMs);
   void button(bool pressed, uint32_t nowMs);
@@ -25,6 +30,9 @@ private:
   uint32_t menuMs;
   bool dirActive[4] = {false, false, false, false};
   uint32_t dirTime[4] = {0, 0, 0, 0};
+  uint32_t dirHold[4] = {0, 0, 0, 0};  // hold time of the last pulse
+  bool hadPulse[4] = {false, false, false, false};
+  uint32_t lastPulse[4] = {0, 0, 0, 0};
   bool pressed = false;
   uint32_t pressTime = 0;
   mutable bool menuFired = false;

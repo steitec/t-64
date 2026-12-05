@@ -9,6 +9,9 @@ the version from `git describe`, so builds between releases show e.g. `0.1.2-3-g
 - Cartridges (`.crt`): normal 8K/16K/Ultimax, Ocean, Magic Desk, EasyFlash with saving to `<name>.sav`.
   Cartridges show up in the game list with `[crt]`.
 - Menu item "Change disk/module".
+- Trackball accelerates: a single pulse holds the direction only for the set hold time (now down to 20 ms, before:
+  60 ms), fast rolling holds it for at least 150 ms. Fine cursor steps and quick moves across the screen, e.g. in
+  Zak McKracken.
 
 ## 0.1.2 – 2026-12-05
 

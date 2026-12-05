@@ -24,7 +24,10 @@ constexpr uint8_t COL_BG = 6, COL_FG = 14, COL_HI = 1, COL_FRAME = 14;
 constexpr int LIST_TOP = 2, LIST_ROWS = 21;
 constexpr uint32_t AUTOSTART_TIMEOUT_MS = 180000;
 constexpr uint16_t SCREEN_RAM = 0x0400, KEYBUF = 0x0277, KEYBUF_LEN = 0x00c6;
-constexpr int VOL_STEP = 16, HOLD_STEP = 10, HOLD_MIN = 60, HOLD_MAX = 250;
+// HOLD_MIN 20 ms = one C64 frame: the poll task publishes the direction for
+// at least hold + up to 5 ms, so a game that reads the joystick once per frame
+// still sees every pulse (fine cursor steps, e.g. in Zak McKracken)
+constexpr int VOL_STEP = 16, HOLD_STEP = 10, HOLD_MIN = 20, HOLD_MAX = 250;
 
 void flushScreen(TextRenderer &s) {
   PlatformManager::getInstance().lock();
