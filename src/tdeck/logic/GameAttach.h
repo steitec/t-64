@@ -1,0 +1,25 @@
+// t-64: what happens when a game is chosen from the list (GPL-3.0)
+#ifndef TDECK_GAMEATTACH_H
+#define TDECK_GAMEATTACH_H
+
+struct AttachPlan {
+  bool detachCart; // pull the inserted cartridge
+  bool reset;      // cold start the C64
+  bool autostart;  // type LOAD/RUN once READY shows
+};
+
+// cartInserted: a cartridge is in; selectedCart: the choice is a .crt;
+// fromStartup: first choice after power on
+inline AttachPlan planAttach(bool cartInserted, bool selectedCart,
+                             bool fromStartup) {
+  if (selectedCart) {
+    return {true, true, false}; // the cartridge starts itself
+  }
+  if (cartInserted) {
+    return {true, true, true};
+  }
+  // disk change while playing: no reset (multi-disk games)
+  return {false, false, fromStartup};
+}
+
+#endif // TDECK_GAMEATTACH_H

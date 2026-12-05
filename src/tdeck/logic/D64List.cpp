@@ -2,6 +2,7 @@
 #include "D64List.h"
 #include <algorithm>
 #include <cctype>
+#include <cstring>
 
 namespace {
 constexpr size_t DISPLAY_MAX = 38;
@@ -14,13 +15,16 @@ std::string lower(std::string s) {
   return s;
 }
 
-std::string displayName(const std::string &file) {
+constexpr const char *CART_MARK = " [crt]";
+
+std::string displayName(const std::string &file, bool cart) {
   std::string d = file;
   std::replace(d.begin(), d.end(), '_', ' ');
-  if (d.size() > DISPLAY_MAX) {
-    d = d.substr(0, DISPLAY_MAX - 1) + ">"; // C64 font has no "~"
+  const size_t max = cart ? DISPLAY_MAX - strlen(CART_MARK) : DISPLAY_MAX;
+  if (d.size() > max) {
+    d = d.substr(0, max - 1) + ">"; // C64 font has no "~"
   }
-  return d;
+  return cart ? d + CART_MARK : d;
 }
 } // namespace
 
@@ -31,17 +35,20 @@ std::vector<D64Entry> buildD64List(const std::vector<std::string> &names,
     if (n.size() <= 4 || n[0] == '.') {
       continue;
     }
-    if (lower(n.substr(n.size() - 4)) != ".d64") {
+    std::string ext = lower(n.substr(n.size() - 4));
+    if (ext != ".d64" && ext != ".crt") {
       continue;
     }
+    bool cart = ext == ".crt";
     std::string file = n.substr(0, n.size() - 4);
     if (!d64NameLoadable(file)) {
       continue; // ExtCmd/attach could not take this name
     }
-    out.push_back({file, displayName(file)});
+    out.push_back({file, displayName(file, cart), cart});
   }
   std::sort(out.begin(), out.end(), [](const D64Entry &a, const D64Entry &b) {
-    return lower(a.file) < lower(b.file);
+    std::string la = lower(a.file), lb = lower(b.file);
+    return la != lb ? la < lb : (!a.cart && b.cart);
   });
   if (out.size() > maxEntries) {
     out.resize(maxEntries);
@@ -52,4 +59,8 @@ std::vector<D64Entry> buildD64List(const std::vector<std::string> &names,
 bool d64NameLoadable(const std::string &file) {
   return !file.empty() && file.size() <= FILE_MAX &&
          file.find('\0') == std::string::npos;
+}
+
+std::string gameFileName(const D64Entry &e) {
+  return e.file + (e.cart ? ".crt" : ".d64");
 }

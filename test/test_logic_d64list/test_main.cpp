@@ -75,6 +75,40 @@ void test_unloadable_long_names_skipped() {
   TEST_ASSERT_EQUAL_STRING("ok", l[0].file.c_str());
 }
 
+void test_crt_accepted_and_marked() {
+  auto l = buildD64List({"MM.crt"});
+  TEST_ASSERT_EQUAL(1, l.size());
+  TEST_ASSERT_TRUE(l[0].cart);
+  TEST_ASSERT_EQUAL_STRING("MM", l[0].file.c_str());
+  TEST_ASSERT_EQUAL_STRING("MM [crt]", l[0].display.c_str());
+  TEST_ASSERT_EQUAL_STRING("MM.crt", gameFileName(l[0]).c_str());
+}
+void test_d64_not_marked() {
+  auto l = buildD64List({"game.d64"});
+  TEST_ASSERT_FALSE(l[0].cart);
+  TEST_ASSERT_EQUAL_STRING("game.d64", gameFileName(l[0]).c_str());
+}
+void test_uppercase_CRT_accepted() {
+  auto l = buildD64List({"GAME.CRT"});
+  TEST_ASSERT_EQUAL(1, l.size());
+  TEST_ASSERT_TRUE(l[0].cart);
+}
+void test_same_name_d64_and_crt_both_listed() {
+  auto l = buildD64List({"Foo.crt", "Foo.d64"});
+  TEST_ASSERT_EQUAL(2, l.size());
+  TEST_ASSERT_FALSE(l[0].cart);
+  TEST_ASSERT_TRUE(l[1].cart);
+}
+void test_long_crt_name_truncated_with_marker() {
+  auto l = buildD64List({"Maniac_Mansion_&_Zak_McKracken_(Easyflash)_(de)_(ONS).crt"});
+  TEST_ASSERT_EQUAL(38, l[0].display.size());
+  TEST_ASSERT_EQUAL_STRING("Maniac Mansion & Zak McKracken > [crt]", l[0].display.c_str());
+}
+void test_sav_and_other_files_skipped() {
+  auto l = buildD64List({"MM.sav", "MM.sav.tmp", "x.prg", "y.d81", "MM.crt"});
+  TEST_ASSERT_EQUAL(1, l.size());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_filters_non_d64);
@@ -88,6 +122,12 @@ int main() {
   RUN_TEST(test_hidden_dotfiles_skipped);
   RUN_TEST(test_bare_extension_skipped);
   RUN_TEST(test_caps_at_max_entries);
+  RUN_TEST(test_crt_accepted_and_marked);
+  RUN_TEST(test_d64_not_marked);
+  RUN_TEST(test_uppercase_CRT_accepted);
+  RUN_TEST(test_same_name_d64_and_crt_both_listed);
+  RUN_TEST(test_long_crt_name_truncated_with_marker);
+  RUN_TEST(test_sav_and_other_files_skipped);
   RUN_TEST(test_empty_input);
   RUN_TEST(test_unloadable_long_names_skipped);
   return UNITY_END();
