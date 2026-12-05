@@ -121,14 +121,14 @@ int TDeckMenu::pickGame() {
       screen.clear(COL_BG);
       char head[24] = "";
       if (!games.empty()) {
-        snprintf(head, sizeof(head), "%d Spiele", (int)games.size());
+        snprintf(head, sizeof(head), "%d games", (int)games.size());
       }
       header(screen, head);
       if (games.empty()) {
-        screen.text(1, 3, "Keine Spiele gefunden.", COL_FG, COL_BG);
-        screen.text(1, 5, "Lege .d64-Dateien in den Ordner", COL_FG, COL_BG);
-        screen.text(1, 6, "/c64/ auf der SD-Karte.", COL_FG, COL_BG);
-        screen.text(1, 8, "(scripts/t64_upload.py per USB)", COL_FG,
+        screen.text(1, 3, "No games found.", COL_FG, COL_BG);
+        screen.text(1, 5, "Put .d64 files into the folder", COL_FG, COL_BG);
+        screen.text(1, 6, "/c64/ on the SD card.", COL_FG, COL_BG);
+        screen.text(1, 8, "(scripts/t64_upload.py over USB)", COL_FG,
                     COL_BG);
       }
       for (int i = 0; i < LIST_ROWS && top + i < (int)games.size(); i++) {
@@ -139,8 +139,8 @@ int TDeckMenu::pickGame() {
         screen.text(0, LIST_TOP + i, line, hi ? COL_HI : COL_FG, COL_BG, hi);
       }
       screen.text(0, 24,
-                  games.empty() ? " Klick/Enter: weiter"
-                                : " Klick/Enter: Start   q: zurueck",
+                  games.empty() ? " Click/Enter: continue"
+                                : " Click/Enter: start   q: back",
                   COL_FG, COL_BG);
       flushScreen(screen);
     }
@@ -204,10 +204,10 @@ bool TDeckMenu::chooseAndAttach(bool defaultPort2) {
     }
     screen.clear(COL_BG);
     header(screen, "");
-    screen.text(1, 3, "Diskette nicht ladbar:", COL_FG, COL_BG);
+    screen.text(1, 3, "Cannot load disk:", COL_FG, COL_BG);
     screen.text(1, 5, games[idx].display.c_str(), COL_HI, COL_BG);
-    screen.text(1, 7, "Datei beschaedigt oder kein D64?", COL_FG, COL_BG);
-    screen.text(0, 24, " Klick/Enter: zurueck zur Liste", COL_FG, COL_BG);
+    screen.text(1, 7, "File damaged or not a D64?", COL_FG, COL_BG);
+    screen.text(0, 24, " Click/Enter: back to the list", COL_FG, COL_BG);
     flushScreen(screen);
     while (true) {
       vTaskDelay(pdMS_TO_TICKS(20));
@@ -223,21 +223,21 @@ bool TDeckMenu::chooseAndAttach(bool defaultPort2) {
 std::string TDeckMenu::itemText(MenuItem m) {
   char buf[41];
   switch (m) {
-  case MenuItem::Continue: return "Weiter spielen";
-  case MenuItem::SpecialKeys: return "Sondertasten (F1, RUN/STOP ...)";
-  case MenuItem::ChangeDisk: return "Diskette wechseln";
+  case MenuItem::Continue: return "Continue";
+  case MenuItem::SpecialKeys: return "Special keys (F1, RUN/STOP ...)";
+  case MenuItem::ChangeDisk: return "Change disk";
   case MenuItem::JoyPort:
-    snprintf(buf, sizeof(buf), "Joystick-Port:   < %d >", cpu->joystickmode);
+    snprintf(buf, sizeof(buf), "Joystick port:   < %d >", cpu->joystickmode);
     return buf;
   case MenuItem::Volume:
-    snprintf(buf, sizeof(buf), "Lautstaerke:     < %d >", settings.volume);
+    snprintf(buf, sizeof(buf), "Volume:          < %d >", settings.volume);
     return buf;
   case MenuItem::TrackballHold:
-    snprintf(buf, sizeof(buf), "Trackball-Halten:< %d ms >", settings.holdMs);
+    snprintf(buf, sizeof(buf), "Trackball hold:  < %d ms >", settings.holdMs);
     return buf;
-  case MenuItem::Reset: return "Reset (C64 neu starten)";
-  case MenuItem::PowerOff: return "Ausschalten";
-  case MenuItem::BackToTBoot: return "Zurueck zu T-Boot";
+  case MenuItem::Reset: return "Reset (restart the C64)";
+  case MenuItem::PowerOff: return "Power off";
+  case MenuItem::BackToTBoot: return "Back to T-Boot";
   }
   return "";
 }
@@ -247,7 +247,7 @@ void TDeckMenu::drawMenu(const std::vector<MenuItem> &items, int sel) {
   char right[24] = "";
   uint16_t mv = board->getBatteryVoltage();
   if (mv > 0) {
-    snprintf(right, sizeof(right), "Akku %d.%02d V", mv / 1000,
+    snprintf(right, sizeof(right), "Battery %d.%02d V", mv / 1000,
              (mv % 1000) / 10);
   }
   header(screen, right);
@@ -261,7 +261,7 @@ void TDeckMenu::drawMenu(const std::vector<MenuItem> &items, int sel) {
     snprintf(line, sizeof(line), " %-38s ", itemText(items[i]).c_str());
     screen.text(0, 4 + i * 2, line, hi ? COL_HI : COL_FG, COL_BG, hi);
   }
-  screen.text(0, 24, " Klick: waehlen  <>: aendern  q: weiter", COL_FG,
+  screen.text(0, 24, " Click: select  <>: change  q: resume", COL_FG,
               COL_BG);
   flushScreen(screen);
 }
@@ -273,7 +273,7 @@ int TDeckMenu::pickSpecialKey() {
     if (redraw) {
       redraw = false;
       screen.clear(COL_BG);
-      header(screen, "Sondertaste");
+      header(screen, "Special key");
       for (int i = 0; i < SPECIAL_KEY_COUNT; i++) {
         bool hi = (i == sel);
         char line[41];
@@ -281,7 +281,7 @@ int TDeckMenu::pickSpecialKey() {
                  specialKeyLabel((SpecialKey)i));
         screen.text(0, 2 + i, line, hi ? COL_HI : COL_FG, COL_BG, hi);
       }
-      screen.text(0, 24, " Klick: Taste druecken   q: zurueck", COL_FG,
+      screen.text(0, 24, " Click: press key   q: back", COL_FG,
                   COL_BG);
       flushScreen(screen);
     }

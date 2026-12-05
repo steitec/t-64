@@ -17,8 +17,8 @@ const char *specialKeyLabel(SpecialKey k) {
   static const char *labels[SPECIAL_KEY_COUNT] = {
       "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8",
       "RUN/STOP", "RESTORE", "C= (Commodore)", "CTRL",
-      "CRSR hoch", "CRSR runter", "CRSR links", "CRSR rechts",
-      "CLR/HOME", "SHIFT+RUN/STOP (Laden)"};
+      "CRSR up", "CRSR down", "CRSR left", "CRSR right",
+      "CLR/HOME", "SHIFT+RUN/STOP (load)"};
   int i = (int)k;
   return (i >= 0 && i < SPECIAL_KEY_COUNT) ? labels[i] : "?";
 }
