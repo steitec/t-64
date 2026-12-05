@@ -106,13 +106,32 @@ uint8_t C64Sys::getDC01(uint8_t dc00, bool xchgports) {
 }
 
 uint8_t C64Sys::getMem(uint16_t addr) {
-  if ((!bankARAM) && ((addr >= 0xa000) && (addr <= 0xbfff))) {
-    //    basic rom
+  switch (readMap[addr >> 12]) {
+  case Area::RAM:
+    break;
+  case Area::BASIC:
     return basic_rom[addr - 0xa000];
-  } else if ((!bankERAM) && (addr >= 0xe000)) {
-    // kernal rom
+  case Area::KERNAL:
     return kernal_rom[addr - 0xe000];
-  } else if (bankDIO && (addr >= 0xd000) && (addr <= 0xdfff)) {
+  case Area::CHAR:
+    return charrom[addr - 0xd000];
+  case Area::IO:
+    return readIO(addr);
+  case Area::ROML:
+    return cart->readRoml(addr & 0x1fff);
+  case Area::ROMH:
+    return cart->readRomh(addr & 0x1fff);
+  case Area::OPEN:
+    return 0xff;
+  }
+  if (addr == 0x0001) {
+    return register1;
+  }
+  return ram[addr];
+}
+
+uint8_t C64Sys::readIO(uint16_t addr) {
+  {
     // ** VIC **
     if (addr <= 0xd3ff) {
       uint8_t vicidx = (addr - 0xd000) % 0x40;
@@ -204,62 +223,38 @@ uint8_t C64Sys::getMem(uint16_t addr) {
       }
       return cia2.getCommonCIAReg(ciaidx);
     }
-  } else if ((!bankDRAM) && (addr >= 0xd000) && (addr <= 0xdfff)) {
-    // dxxx character rom
-    return charrom[addr - 0xd000];
-  } else if (addr == 0x0001) {
-    return register1;
   }
-  // ram
+  // ** I/O 1 and I/O 2 (cartridge) **
+  if (cart) {
+    uint8_t val = (addr <= 0xdeff) ? cart->readIO1(addr & 0xff)
+                                   : cart->readIO2(addr & 0xff);
+    checkCartLines();
+    return val;
+  }
   return ram[addr];
 }
 
-void C64Sys::decodeRegister1(uint8_t val) {
-  switch (val) {
-  case 0:
-  case 4:
-    bankARAM = true;
-    bankDRAM = true;
-    bankERAM = true;
-    bankDIO = false;
-    break;
-  case 1:
-    bankARAM = true;
-    bankDRAM = false;
-    bankERAM = true;
-    bankDIO = false;
-    break;
-  case 2:
-    bankARAM = true;
-    bankDRAM = false;
-    bankERAM = false;
-    bankDIO = false;
-    break;
-  case 3:
-    bankARAM = false;
-    bankDRAM = false;
-    bankERAM = false;
-    bankDIO = false;
-    break;
-  case 5:
-    bankARAM = true;
-    bankDRAM = true;
-    bankERAM = true;
-    bankDIO = true;
-    break;
-  case 6:
-    bankARAM = true;
-    bankDRAM = true;
-    bankERAM = false;
-    bankDIO = true;
-    break;
-  case 7:
-    bankARAM = false;
-    bankDRAM = true;
-    bankERAM = false;
-    bankDIO = true;
-    break;
+void C64Sys::updateMemMap() {
+  cartExrom = cart && cart->exromActive();
+  cartGame = cart && cart->gameActive();
+  ultimax = cartGame && !cartExrom;
+  computeMemMap(register1 & 7, cartExrom, cartGame, readMap);
+}
+
+void C64Sys::checkCartLines() {
+  if ((cart->exromActive() != cartExrom) || (cart->gameActive() != cartGame)) {
+    updateMemMap();
   }
+}
+
+void C64Sys::attachCartridge(std::unique_ptr<Cartridge> c) {
+  cart = std::move(c);
+  updateMemMap();
+}
+
+void C64Sys::detachCartridge() {
+  cart.reset();
+  updateMemMap();
 }
 
 void C64Sys::adaptVICBaseAddrs(bool fromcia) {
@@ -285,7 +280,39 @@ void C64Sys::adaptVICBaseAddrs(bool fromcia) {
 }
 
 void C64Sys::setMem(uint16_t addr, uint8_t val) {
-  if (bankDIO && (addr >= 0xd000) && (addr <= 0xdfff)) {
+  switch (readMap[addr >> 12]) {
+  case Area::IO:
+    writeIO(addr, val);
+    return;
+  case Area::ROML:
+    cart->writeRoml(addr & 0x1fff, val);
+    checkCartLines();
+    if (!ultimax) {
+      ram[addr] = val;
+    }
+    return;
+  case Area::ROMH:
+    cart->writeRomh(addr & 0x1fff, val);
+    checkCartLines();
+    if (!ultimax) {
+      ram[addr] = val;
+    }
+    return;
+  case Area::OPEN:
+    return;
+  default:
+    break;
+  }
+  if (addr == 0x0001) {
+    register1 = val;
+    updateMemMap();
+  } else {
+    ram[addr] = val;
+  }
+}
+
+void C64Sys::writeIO(uint16_t addr, uint8_t val) {
+  {
     // ** VIC **
     if (addr <= 0xd3ff) {
       uint8_t vicidx = (addr - 0xd000) % 0x40;
@@ -395,15 +422,15 @@ void C64Sys::setMem(uint16_t addr, uint8_t val) {
         cia2.setCommonCIAReg(ciaidx, val);
       }
     }
-  }
-  // ** register 1 **
-  else if (addr == 0x0001) {
-    register1 = val;
-    decodeRegister1(register1 & 7);
-  }
-  // ** ram **
-  else {
-    ram[addr] = val;
+    // ** I/O 1 and I/O 2 (cartridge) **
+    else if (cart) {
+      if (addr <= 0xdeff) {
+        cart->writeIO1(addr & 0xff, val);
+      } else {
+        cart->writeIO2(addr & 0xff, val);
+      }
+      checkCartLines();
+    }
   }
 }
 
@@ -878,6 +905,9 @@ void C64Sys::startLogCPUCmds(const long numOfCmds) {
 
 void C64Sys::initMemAndRegs() {
   PlatformManager::getInstance().log(LOG_INFO, TAG, "initMemAndRegs");
+  if (cart) {
+    cart->reset();
+  }
   setMem(0, 0x2f);
   setMem(1, 0x37);
   setMem(0x8004, 0);
@@ -887,8 +917,8 @@ void C64Sys::initMemAndRegs() {
   bflag = false;
   nmiAck = true;
   restorenmi = false;
-  uint16_t addr = 0xfffc - 0xe000;
-  pc = kernal_rom[addr] + (kernal_rom[addr + 1] << 8);
+  // through the memory map: an ultimax cartridge brings its own vector
+  pc = getMem(0xfffc) | (getMem(0xfffd) << 8);
   gmprevfire1 = false;
   gmprevup = false;
   gmprevdown = false;

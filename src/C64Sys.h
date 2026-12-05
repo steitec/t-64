@@ -30,7 +30,10 @@
 #include "keyboard/C64Keycodes.h"
 #include "keyboard/CodeTripleDef.h"
 #include "keyboard/KeyboardDriver.h"
+#include "cart/Cartridge.h"
+#include "cart/MemMap.h"
 #include <atomic>
+#include <memory>
 #include <cstdint>
 
 class ExternalCmds; // forward declaration
@@ -44,11 +47,12 @@ private:
   const uint8_t *charrom;
   JoystickDriver *joystick;
 
-  bool bankARAM;
-  bool bankDRAM;
-  bool bankERAM;
-  bool bankDIO;
   uint8_t register1;
+  Area readMap[16] = {};
+  std::unique_ptr<Cartridge> cart;
+  bool cartExrom = false; // cartridge lines the memory map was built with
+  bool cartGame = false;
+  bool ultimax = false;
 
   bool nmiAck;
 
@@ -75,7 +79,10 @@ private:
 
   uint8_t getDC01(uint8_t dc00, bool xchgports);
   inline void adaptVICBaseAddrs(bool fromcia) __attribute__((always_inline));
-  inline void decodeRegister1(uint8_t val) __attribute__((always_inline));
+  void updateMemMap();
+  inline void checkCartLines() __attribute__((always_inline));
+  uint8_t readIO(uint16_t addr);
+  void writeIO(uint16_t addr, uint8_t val);
   inline void checkciatimers(uint8_t cycles) __attribute__((always_inline));
   inline void logDebugInfo() __attribute__((always_inline));
   JoystickOnlyTextKeycode getNextKeycode();
@@ -87,6 +94,10 @@ public:
 #ifdef BOARD_T_DECK
   // access for the T-Deck menu (tdeck/TDeckMenu)
   uint8_t *getRam() { return ram; }
+  // call only while the CPU is halted (cpuhalted == true)
+  void attachCartridge(std::unique_ptr<Cartridge> c);
+  void detachCartridge();
+  Cartridge *getCartridge() { return cart.get(); }
   JoystickDriver *getJoystick() { return joystick; }
 #endif
   VIC vic;
