@@ -100,6 +100,15 @@ void test_name_trimmed() {
   TEST_ASSERT_EQUAL_STRING("MANIAC", img.name.c_str());
 }
 
+// largest supported image: 1 MB EasyFlash/Magic Desk plus headers
+void test_file_size_limit() {
+  TEST_ASSERT_TRUE(crtFileSizeOk(902944));
+  TEST_ASSERT_TRUE(crtFileSizeOk(CRT_MAX_FILE_SIZE));
+  TEST_ASSERT_FALSE(crtFileSizeOk(CRT_MAX_FILE_SIZE + 1));
+  TEST_ASSERT_FALSE(crtFileSizeOk(8u * 1024 * 1024));
+  TEST_ASSERT_TRUE(CRT_MAX_FILE_SIZE >= 0x40 + 128 * (0x10 + 0x2000));
+}
+
 int main(int, char **) {
   UNITY_BEGIN();
   RUN_TEST(test_crc32_known_value);
@@ -112,5 +121,6 @@ int main(int, char **) {
   RUN_TEST(test_rejects_bank_over_255);
   RUN_TEST(test_header_length_honoured);
   RUN_TEST(test_name_trimmed);
+  RUN_TEST(test_file_size_limit);
   return UNITY_END();
 }

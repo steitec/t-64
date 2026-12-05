@@ -9,6 +9,7 @@
 #include "../platform/PlatformManager.h"
 #include <Arduino.h>
 #include <SD.h>
+#include <new>
 
 namespace {
 const char *TAG = "CartStore";
@@ -26,7 +27,7 @@ std::string path(const std::string &name) {
   return d + name;
 }
 
-// whole file into out; false if missing or unreadable
+// whole file into out; false if missing, too big or unreadable
 bool readFile(const std::string &p, std::vector<uint8_t> &out) {
   Lock l;
   File f = SD.open(p.c_str(), FILE_READ);
@@ -34,6 +35,10 @@ bool readFile(const std::string &p, std::vector<uint8_t> &out) {
     return false;
   }
   size_t size = f.size();
+  if (!crtFileSizeOk(size)) {
+    f.close();
+    return false;
+  }
   out.resize(size);
   size_t got = f.read(out.data(), size);
   f.close();
@@ -58,12 +63,11 @@ bool applySav(const std::string &p, Cartridge &c, uint16_t hwType, uint32_t crc)
                                      (int)banks.size());
   return true;
 }
-} // namespace
-
-bool loadCart(const std::string &file, LoadedCart &out, std::string &err) {
+bool loadCartUnchecked(const std::string &file, LoadedCart &out,
+                       std::string &err) {
   std::vector<uint8_t> crt;
   if (!readFile(path(file + ".crt"), crt)) {
-    err = "cannot read the file";
+    err = "cannot read the file (or > 1 MB)";
     return false;
   }
   CrtImage img;
@@ -80,6 +84,17 @@ bool loadCart(const std::string &file, LoadedCart &out, std::string &err) {
     applySav(path(file + ".sav.tmp"), *out.cart, out.hwType, out.crtCrc);
   }
   return true;
+}
+} // namespace
+
+bool loadCart(const std::string &file, LoadedCart &out, std::string &err) {
+  try {
+    return loadCartUnchecked(file, out, err);
+  } catch (const std::bad_alloc &) {
+    out.cart.reset();
+    err = "not enough memory";
+    return false;
+  }
 }
 
 bool writeSavFile(const std::string &file, const std::vector<uint8_t> &data) {

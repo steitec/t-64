@@ -21,5 +21,10 @@ struct CrtImage {
   std::vector<CrtChip> chips;
 };
 
+// largest image of a supported type (1 MB of ROM plus headers); bigger
+// files are refused before they are read into memory
+constexpr size_t CRT_MAX_FILE_SIZE = 0x110000;
+inline bool crtFileSizeOk(size_t len) { return len <= CRT_MAX_FILE_SIZE; }
+
 // false and a message in err if the image is damaged
 bool parseCrt(const uint8_t *data, size_t len, CrtImage &out, std::string &err);
