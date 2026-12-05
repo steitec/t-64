@@ -4,6 +4,7 @@
 #include "SerialUpload.h"
 #include "../display/DisplayDriver.h"
 #include "../platform/PlatformManager.h"
+#include "../cart/Crc32.h"
 #include <atomic>
 #include <Arduino.h>
 #include <SD.h>
@@ -13,17 +14,6 @@
 namespace {
 constexpr uint32_t DATA_TIMEOUT_MS = 5000;
 constexpr size_t CHUNK = 4096;
-
-uint32_t crc32Update(uint32_t crc, const uint8_t *p, size_t n) {
-  crc = ~crc;
-  while (n--) {
-    crc ^= *p++;
-    for (int k = 0; k < 8; k++) {
-      crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
-    }
-  }
-  return ~crc;
-}
 
 std::string dirPath() {
   std::string d = std::string("/") + Config::PATH;
