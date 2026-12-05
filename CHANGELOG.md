@@ -12,6 +12,8 @@ the version from `git describe`, so builds between releases show e.g. `0.1.2-3-g
 - Trackball accelerates: a single pulse holds the direction only for the set hold time (now down to 20 ms, before:
   60 ms), fast rolling holds it for at least 150 ms. Fine cursor steps and quick moves across the screen, e.g. in
   Zak McKracken.
+- Sprites keep running through all their rows when a game moves them down while they are drawn (multiplexing):
+  the characters in Zak McKracken were only visible as stripes.
 
 ## 0.1.2 – 2026-12-05
 

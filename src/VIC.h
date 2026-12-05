@@ -18,6 +18,7 @@
 #define VIC_H
 
 #include "display/DisplayDriver.h"
+#include "vic/SpriteDma.h"
 #include <atomic>
 #include <cstdint>
 
@@ -27,6 +28,7 @@ private:
   uint8_t *bitmap;
   uint8_t spritespritecoll[320];
   bool spritedatacoll[320];
+  SpriteDma spriteDma;
   uint8_t startbyte;
   bool vertborder;
   bool denbadline;

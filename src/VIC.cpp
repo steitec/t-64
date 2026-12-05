@@ -457,43 +457,37 @@ void VIC::drawSpriteDataMCDS(uint8_t bitnr, int16_t xpos, uint8_t ypos,
 }
 
 void VIC::drawSprites(uint8_t line) {
-  uint8_t spritesenabled = vicreg[0x15];
-  uint8_t spritesdoubley = vicreg[0x17];
   uint8_t spritesdoublex = vicreg[0x1d];
   uint8_t multicolorreg = vicreg[0x1c];
   uint8_t color01 = vicreg[0x25] & 0x0f;
   uint8_t color11 = vicreg[0x26] & 0x0f;
   memset(spritespritecoll, 0, sizeof(spritespritecoll));
   uint8_t bitval = 128;
-  for (int8_t nr = 7; nr >= 0; nr--) {
-    if (spritesenabled & bitval) {
-      uint8_t facysize = (spritesdoubley & bitval) ? 2 : 1;
-      uint8_t y = vicreg[0x01 + nr * 2];
-      if ((line >= y) && (line < (y + 21 * facysize))) {
-        int16_t x = vicreg[0x00 + nr * 2] - 24;
-        if (vicreg[0x10] & bitval) {
-          x += 256;
-        }
-        uint8_t ypos = line - 50;
-        uint16_t dataaddr = ram[screenmemstart + 1016 + nr] * 64;
-        uint8_t *data = ram + vicmem + dataaddr + ((line - y) / facysize) * 3;
-        uint8_t col = vicreg[0x27 + nr] & 0x0f;
-        if (multicolorreg & bitval) {
-          if (spritesdoublex & bitval) {
-            drawSpriteDataMCDS(bitval, x, ypos, data, col, color01, color11);
-          } else {
-            drawSpriteDataMC(bitval, x, ypos, data, col, color01, color11);
-          }
-        } else {
-          if (spritesdoublex & bitval) {
-            drawSpriteDataSCDS(bitval, x, ypos, data, col);
-          } else {
-            drawSpriteDataSC(bitval, x, ypos, data, col);
-          }
-        }
+  for (int8_t nr = 7; nr >= 0; nr--, bitval >>= 1) {
+    if (!spriteDma.shown(nr)) {
+      continue;
+    }
+    int16_t x = vicreg[0x00 + nr * 2] - 24;
+    if (vicreg[0x10] & bitval) {
+      x += 256;
+    }
+    uint8_t ypos = line - 50;
+    uint16_t dataaddr = ram[screenmemstart + 1016 + nr] * 64;
+    uint8_t *data = ram + vicmem + dataaddr + spriteDma.row(nr) * 3;
+    uint8_t col = vicreg[0x27 + nr] & 0x0f;
+    if (multicolorreg & bitval) {
+      if (spritesdoublex & bitval) {
+        drawSpriteDataMCDS(bitval, x, ypos, data, col, color01, color11);
+      } else {
+        drawSpriteDataMC(bitval, x, ypos, data, col, color01, color11);
+      }
+    } else {
+      if (spritesdoublex & bitval) {
+        drawSpriteDataSCDS(bitval, x, ypos, data, col);
+      } else {
+        drawSpriteDataSC(bitval, x, ypos, data, col);
       }
     }
-    bitval >>= 1;
   }
   if (vicreg[0x1f] != 0) {
     if (vicreg[0x1a] & 2) {
@@ -515,6 +509,7 @@ void VIC::initVarsAndRegs() {
   for (uint8_t i = 0; i < 0x40; i++) {
     vicreg[i] = 0;
   }
+  spriteDma.reset();
   vicreg[0x11] = 0x1b;
   vicreg[0x16] = 0xc8;
   vicreg[0x18] = 0x15;
@@ -603,6 +598,8 @@ void VIC::drawOverlay(uint8_t doiidx) {
 }
 
 uint8_t VIC::nextRasterline() {
+  // sprites run on independently of later changes of their Y registers
+  spriteDma.endOfLine(rasterline, vicreg);
   rasterline++;
   uint8_t d011 = vicreg[0x11];
   if (rasterline > 311) {
