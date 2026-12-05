@@ -1,4 +1,56 @@
-# C64 Emulator for Embedded & Desktop (ESP32, Raspberry Pi, SDL)
+# t-64 – C64 emulator for the LilyGO T-Deck
+
+**t-64** is a fork of [T-HMI-C64](https://github.com/retroelec/T-HMI-C64) by retroelec for the **LilyGO T-Deck** and
+**T-Deck Plus**: C64 games on the go. The built-in keyboard is the C64 keyboard, the trackball is the joystick, games
+are `.d64` files on the SD card, and the sound comes out of the built-in speaker. It runs as a slot of
+**[T-Boot](https://github.com/steitec/t-boot)**, a launcher for the T-Deck, or standalone.
+
+<p>
+<img src="https://raw.githubusercontent.com/wiki/steitec/t-64/images/gamelist.png" alt="Game list" width="320">
+<img src="https://raw.githubusercontent.com/wiki/steitec/t-64/images/game.png" alt="Boulder Dash on the T-Deck" width="320">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wiki/steitec/t-64/images/menu.png" alt="Menu" width="320">
+<img src="https://raw.githubusercontent.com/wiki/steitec/t-64/images/basic.png" alt="C64 BASIC" width="320">
+</p>
+
+**Documentation with more screenshots: [Wiki](https://github.com/steitec/t-64/wiki)** · Details: [docs/TDECK.md](docs/TDECK.md)
+
+### Quick install with T-Boot
+
+1. Install T-Boot from the browser: **[T-Boot web flasher](https://steitec.github.io/t-boot/)** (Chrome/Edge, T-Deck over USB).
+2. Start T-Boot and connect to WiFi.
+3. Open the **Catalog**. t-64 is listed under **Tools** as *t-64 (C64 Emulator)*. Install it into a free slot.
+4. Copy your `.d64` games into the folder `/c64/` on the SD card (FAT32), then start t-64 from T-Boot.
+
+Without WiFi, download `t-64-vX.Y.Z-app.bin` from the [latest release](https://github.com/steitec/t-64/releases/latest)
+and copy it to the SD card. Then install it in T-Boot (**SD** → file → slot).
+
+### What works
+
+- Full C64 picture on the 320×240 display, SID sound through the speaker, volume setting
+- Built-in keyboard as the C64 keyboard. Alt + key gives the symbols printed on the keys.
+- Trackball joystick in port 1 or 2 (remembered per game): roll = direction, click = fire
+- Game list with autostart for `.d64` files from the SD card. You can change disks while a game runs.
+- Menu (hold click for 1 s): special keys (F1–F8, RUN/STOP, RESTORE, C=, …), reset, power off, back to T-Boot
+- USB tools: copy games to the SD card and take screenshots without a card reader
+
+### What does not work (yet)
+
+- Only `.d64` is supported: no `.g64`, `.tap`, `.crt`, `.d81`.
+- The floppy is emulated at the file level, not as a real 1541. Games with their own fast loader or copy protection
+  may hang. Cracked/"1-file" versions work best.
+- Disk images are read-only, so games cannot save.
+- The T-Deck keyboard reports only key presses, not releases, so each key is held for about 50 ms. Games that
+  need a key held down are better played with the joystick.
+- No BLE/web keyboard or WiFi features from the upstream project on the T-Deck.
+- Standalone mode (without T-Boot) is untested on hardware.
+
+---
+
+## Original project: T-HMI-C64
+
+**C64 Emulator for Embedded & Desktop (ESP32, Raspberry Pi, SDL)**
 
 A flexible Commodore 64 emulator optimized for ESP32 and Raspberry Pi (LED matrix wall), supporting Android BLE and Web keyboards.
 
@@ -36,12 +88,6 @@ Contact: retroelec42@gmail.com
 - [Emulator on a LED matrix wall](LEDMatrixWall.md)
 - Combined BLE and web keyboard
 - C64 emulation in a terminal
-
-## LilyGO T-Deck (t-64)
-
-This fork adds the LilyGO T-Deck / T-Deck Plus (built-in keyboard, trackball as joystick, `.d64` games from the
-SD card, sound, runs standalone or as a [T-Boot](https://github.com/steitec/t-boot) slot).
-See [docs/TDECK.md](docs/TDECK.md).
 
 ## Hardware
 
