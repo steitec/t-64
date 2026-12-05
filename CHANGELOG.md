@@ -9,6 +9,8 @@ the version from `git describe`, so builds between releases show e.g. `0.1.2-3-g
 - Cartridges (`.crt`): normal 8K/16K/Ultimax, Ocean, Magic Desk, EasyFlash with saving to `<name>.sav`.
   Cartridges show up in the game list with `[crt]`.
 - Menu item "Change disk/module".
+- Sprites keep running through all their rows when a game moves them down while they are drawn (multiplexing):
+  the characters in Zak McKracken were only visible as stripes.
 
 ## 0.1.2 – 2026-12-05
 
