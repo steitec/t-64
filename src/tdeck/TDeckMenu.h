@@ -2,6 +2,7 @@
 #ifndef TDECK_TDECKMENU_H
 #define TDECK_TDECKMENU_H
 #ifdef BOARD_T_DECK
+#include "../cart/SaveTimer.h"
 #include "Settings.h"
 #include "TextRenderer.h"
 #include "logic/ClickDetector.h"
@@ -26,10 +27,14 @@ private:
   enum class Autostart { Idle, WaitReady, WaitLoaded };
   // list of games; returns the index or -1 (cancelled / no games)
   int pickGame();
-  // attach a game and apply its joystick port
-  bool attachGame(const std::string &file, bool defaultPort2);
+  // attach a disk or insert a cartridge, apply its joystick port; on failure
+  // false and the reason in attachError
+  bool attachGame(const D64Entry &e, bool defaultPort2, bool fromStartup);
   // list + attach; on failure a hint and back to the list; true = attached
-  bool chooseAndAttach(bool defaultPort2);
+  bool chooseAndAttach(bool defaultPort2, bool fromStartup);
+  // write changed cartridge flash to the .sav now
+  void saveCart();
+  void saveCartIfPending();
   void runInGameMenu();
   // special key list; returns the chosen key index or -1
   int pickSpecialKey();
@@ -50,7 +55,11 @@ private:
   TextRenderer screen;
   Settings settings;
   std::vector<D64Entry> games;
-  std::string currentGame;
+  D64Entry currentEntry; // file empty: nothing chosen yet
+  std::string attachError;
+  uint16_t cartHwType = 0;
+  uint32_t cartCrc = 0;
+  SaveTimer saveTimer;
   bool startupDone = false;
   Autostart autostart = Autostart::Idle;
   int readyRow = -1;

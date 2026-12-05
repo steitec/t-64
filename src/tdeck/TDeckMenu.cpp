@@ -9,7 +9,10 @@
 #include "../keyboard/TDeckKB.h"
 #include "../platform/PlatformManager.h"
 #include "../roms/charset.h"
+#include "../cart/SavFile.h"
+#include "CartStore.h"
 #include "TBootMode.h"
+#include "logic/GameAttach.h"
 #include "logic/TextLogic.h"
 #include <Arduino.h>
 #include <TBootApi.h>
@@ -56,16 +59,17 @@ void TDeckMenu::loop() {
   if (!startupDone) {
     startupDone = true;
     halt();
-    if (chooseAndAttach(true)) {
-      autostart = Autostart::WaitReady;
-      autostartSince = millis();
-    }
+    chooseAndAttach(true, true);
     resume();
   }
   if (tb->takeMenuRequest()) {
     runInGameMenu();
   }
   pollAutostart();
+  Cartridge *cart = cpu->getCartridge();
+  if (cart && saveTimer.due(cart->flashWriteCount(), millis())) {
+    saveCart();
+  }
 }
 
 void TDeckMenu::halt() {
@@ -126,7 +130,7 @@ int TDeckMenu::pickGame() {
       header(screen, head);
       if (games.empty()) {
         screen.text(1, 3, "No games found.", COL_FG, COL_BG);
-        screen.text(1, 5, "Put .d64 files into the folder", COL_FG, COL_BG);
+        screen.text(1, 5, "Put .d64/.crt files into the folder", COL_FG, COL_BG);
         screen.text(1, 6, "/c64/ on the SD card.", COL_FG, COL_BG);
         screen.text(1, 8, "(scripts/t64_upload.py over USB)", COL_FG,
                     COL_BG);
@@ -172,41 +176,113 @@ int TDeckMenu::pickGame() {
   }
 }
 
-bool TDeckMenu::attachGame(const std::string &file, bool defaultPort2) {
-  bool ok = d64NameLoadable(file) && cpu->floppy.attach(file + ".d64");
+void TDeckMenu::saveCart() {
+  Cartridge *cart = cpu->getCartridge();
+  if (!cart) {
+    return;
+  }
+  // copy the banks while the CPU cannot write to them
+  bool wasHalted = cpu->cpuhalted;
+  if (!wasHalted) {
+    cpu->cpuhalted = true;
+    vTaskDelay(pdMS_TO_TICKS(30)); // let the CPU task reach its halt check
+  }
+  uint32_t count = cart->flashWriteCount();
+  std::vector<uint8_t> sav =
+      buildSav(cartHwType, cartCrc, cart->dirtyFlashBanks());
+  if (!wasHalted) {
+    cpu->cpuhalted = false;
+  }
+  if (writeSavFile(currentEntry.file, sav)) {
+    saveTimer.saved(count);
+  } else {
+    PlatformManager::getInstance().log(LOG_ERROR, TAG, "cannot write %s.sav",
+                                       currentEntry.file.c_str());
+    saveTimer.failed(millis());
+  }
+}
+
+void TDeckMenu::saveCartIfPending() {
+  Cartridge *cart = cpu->getCartridge();
+  if (cart && saveTimer.pending(cart->flashWriteCount())) {
+    saveCart();
+  }
+}
+
+bool TDeckMenu::attachGame(const D64Entry &e, bool defaultPort2,
+                           bool fromStartup) {
+  Cartridge *inserted = cpu->getCartridge();
+  AttachPlan plan = planAttach(inserted != nullptr, e.cart, fromStartup);
+  LoadedCart loaded;
+  attachError.clear();
+  if (e.cart && !loadCart(e.file, loaded, attachError)) {
+    PlatformManager::getInstance().log(LOG_INFO, TAG, "cartridge %s: %s",
+                                       e.file.c_str(), attachError.c_str());
+    return false;
+  }
+  if (plan.detachCart && inserted) {
+    if (saveTimer.pending(inserted->flashWriteCount())) {
+      saveCart();
+    }
+    cpu->detachCartridge();
+  }
+  if (e.cart) {
+    cpu->floppy.detach();
+    cartHwType = loaded.hwType;
+    cartCrc = loaded.crtCrc;
+    saveTimer.reset(loaded.cart->flashWriteCount());
+    cpu->attachCartridge(std::move(loaded.cart));
+  }
+  if (plan.reset) {
+    cpu->coldReset(); // before attaching a disk: it drops the disk
+  }
+  bool ok = true;
+  if (!e.cart) {
+    ok = d64NameLoadable(e.file) && cpu->floppy.attach(gameFileName(e));
+    if (!ok) {
+      attachError = "File damaged or not a D64?";
+    }
+  }
   PlatformManager::getInstance().log(LOG_INFO, TAG, "attach %s: %s",
-                                     file.c_str(), ok ? "ok" : "failed");
+                                     gameFileName(e).c_str(),
+                                     ok ? "ok" : "failed");
   if (ok) {
-    currentGame = file;
-    uint8_t port = loadGamePort(file);
+    currentEntry = e;
+    uint8_t port = loadGamePort(e.file);
     if (port == 1 || port == 2) {
       cpu->joystickmode = port;
     } else if (defaultPort2) {
       cpu->joystickmode = 2;
     }
+    if (plan.autostart) {
+      autostart = Autostart::WaitReady;
+      autostartSince = millis();
+    }
   }
   return ok;
 }
 
-bool TDeckMenu::chooseAndAttach(bool defaultPort2) {
-  std::string previous = currentGame;
+bool TDeckMenu::chooseAndAttach(bool defaultPort2, bool fromStartup) {
+  D64Entry previous = currentEntry;
   while (true) {
     int idx = pickGame();
     if (idx < 0) {
       return false;
     }
-    if (attachGame(games[idx].file, defaultPort2)) {
+    if (attachGame(games[idx], defaultPort2, fromStartup)) {
       return true;
     }
-    // Floppy::attach drops the old disk first: put it back
-    if (!previous.empty()) {
-      attachGame(previous, false);
+    // Floppy::attach drops the old disk first: put it back (a cartridge
+    // stays inserted when loading another one fails)
+    if (!previous.file.empty() && !previous.cart && !cpu->getCartridge()) {
+      attachGame(previous, false, false);
     }
     screen.clear(COL_BG);
     header(screen, "");
-    screen.text(1, 3, "Cannot load disk:", COL_FG, COL_BG);
+    screen.text(1, 3, games[idx].cart ? "Cannot load module:" : "Cannot load disk:",
+                COL_FG, COL_BG);
     screen.text(1, 5, games[idx].display.c_str(), COL_HI, COL_BG);
-    screen.text(1, 7, "File damaged or not a D64?", COL_FG, COL_BG);
+    screen.text(1, 7, attachError.substr(0, 38).c_str(), COL_FG, COL_BG);
     screen.text(0, 24, " Click/Enter: back to the list", COL_FG, COL_BG);
     flushScreen(screen);
     while (true) {
@@ -225,7 +301,7 @@ std::string TDeckMenu::itemText(MenuItem m) {
   switch (m) {
   case MenuItem::Continue: return "Continue";
   case MenuItem::SpecialKeys: return "Special keys (F1, RUN/STOP ...)";
-  case MenuItem::ChangeDisk: return "Change disk";
+  case MenuItem::ChangeDisk: return "Change disk/module";
   case MenuItem::JoyPort:
     snprintf(buf, sizeof(buf), "Joystick port:   < %d >", cpu->joystickmode);
     return buf;
@@ -251,9 +327,8 @@ void TDeckMenu::drawMenu(const std::vector<MenuItem> &items, int sel) {
              (mv % 1000) / 10);
   }
   header(screen, right);
-  if (!currentGame.empty()) {
-    D64Entry e = buildD64List({currentGame + ".d64"})[0];
-    screen.text(1, 2, e.display.c_str(), COL_FG, COL_BG);
+  if (!currentEntry.file.empty()) {
+    screen.text(1, 2, currentEntry.display.c_str(), COL_FG, COL_BG);
   }
   for (int i = 0; i < (int)items.size(); i++) {
     bool hi = (i == sel);
@@ -330,8 +405,8 @@ void TDeckMenu::runInGameMenu() {
       int dir = dx > 0 ? 1 : -1;
       if (cur == MenuItem::JoyPort) {
         cpu->joystickmode = togglePort(cpu->joystickmode);
-        if (!currentGame.empty()) {
-          saveGamePort(currentGame, cpu->joystickmode);
+        if (!currentEntry.file.empty()) {
+          saveGamePort(currentEntry.file, cpu->joystickmode);
         }
       } else if (cur == MenuItem::Volume) {
         settings.volume = adjustSetting(settings.volume, dir, VOL_STEP, 0, 255);
@@ -358,12 +433,12 @@ void TDeckMenu::runInGameMenu() {
       done = pendingKey >= 0;
       break;
     case MenuItem::ChangeDisk:
-      done = chooseAndAttach(false);
+      done = chooseAndAttach(false, false);
       break;
     case MenuItem::JoyPort:
       cpu->joystickmode = togglePort(cpu->joystickmode);
-      if (!currentGame.empty()) {
-        saveGamePort(currentGame, cpu->joystickmode);
+      if (!currentEntry.file.empty()) {
+        saveGamePort(currentEntry.file, cpu->joystickmode);
       }
       break;
     case MenuItem::Reset: {
@@ -377,6 +452,7 @@ void TDeckMenu::runInGameMenu() {
       if (settingsChanged) {
         saveSettings(settings);
       }
+      saveCartIfPending();
       cpu->floppy.detach();
       board->powerOff();
       break;
@@ -384,6 +460,7 @@ void TDeckMenu::runInGameMenu() {
       if (settingsChanged) {
         saveSettings(settings);
       }
+      saveCartIfPending();
       cpu->floppy.detach();
       tbootReturnToLauncher();
       break;

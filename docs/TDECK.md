@@ -29,8 +29,9 @@ table (`partitions_standalone.csv`) and the app.
 
 ## Games on the SD card
 
-Games are `.d64` files in the folder `/c64/` on the SD card. Without a card reader they can be copied over USB
-while t-64 is running:
+Games are `.d64` disks or `.crt` cartridges in the folder `/c64/` on the SD card. Cartridges are marked `[crt]` in
+the game list; choosing one restarts the C64 with the cartridge inserted. Without a card reader they can be copied
+over USB while t-64 is running:
 
 ```bash
 ~/.platformio/penv/bin/python scripts/t64_upload.py put game.d64 other.d64
@@ -46,7 +47,12 @@ Screenshot of the display (PNG, 320x240; `--scale 2` for 640x480):
 
 More in the [wiki](https://github.com/steitec/t-64/wiki).
 
-Only `.d64` is supported (no `.g64`, `.tap`, `.crt`, `.d81`). The floppy is emulated at the file level, not as a
+Cartridge types: normal 8K/16K/Ultimax, Ocean, Magic Desk, EasyFlash (no freezers). EasyFlash games that save to
+the cartridge flash (e.g. Maniac Mansion) write the changed flash to `<name>.sav` next to the `.crt` a few seconds
+after saving; the `.crt` itself is never changed. To start such a cartridge fresh, delete the `.sav`
+(`t64_upload.py rm name.sav`).
+
+Disks only as `.d64` (no `.g64`, `.tap`, `.d81`). The floppy is emulated at the file level, not as a
 real 1541: games with their own fast loader or copy protection may hang. Cracked/"1-file" versions work best.
 
 ## Controls

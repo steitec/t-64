@@ -257,6 +257,15 @@ void C64Sys::detachCartridge() {
   updateMemMap();
 }
 
+void C64Sys::coldReset() {
+  initMemAndRegs();
+  vic.initVarsAndRegs();
+  cia1.init(true);
+  cia2.init(false);
+  sid.initSID();
+  floppy.init(8);
+}
+
 void C64Sys::adaptVICBaseAddrs(bool fromcia) {
   uint8_t val = vic.vicreg[0x18];
   uint16_t val1 = (val & 0xf0) << 6;

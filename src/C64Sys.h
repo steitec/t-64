@@ -97,6 +97,8 @@ public:
   // call only while the CPU is halted (cpuhalted == true)
   void attachCartridge(std::unique_ptr<Cartridge> c);
   void detachCartridge();
+  // power-on state: memory, VIC, CIAs, SID, floppy (drops the disk), cartridge
+  void coldReset();
   Cartridge *getCartridge() { return cart.get(); }
   JoystickDriver *getJoystick() { return joystick; }
 #endif
