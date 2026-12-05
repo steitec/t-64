@@ -6,6 +6,7 @@ struct AttachPlan {
   bool detachCart; // pull the inserted cartridge
   bool reset;      // cold start the C64
   bool autostart;  // type LOAD/RUN once READY shows
+  bool saveFirst;  // write pending cartridge flash to the .sav before loading
 };
 
 // cartInserted: a cartridge is in; selectedCart: the choice is a .crt;
@@ -13,13 +14,13 @@ struct AttachPlan {
 inline AttachPlan planAttach(bool cartInserted, bool selectedCart,
                              bool fromStartup) {
   if (selectedCart) {
-    return {true, true, false}; // the cartridge starts itself
+    return {true, true, false, cartInserted}; // the cartridge starts itself
   }
   if (cartInserted) {
-    return {true, true, true};
+    return {true, true, true, true};
   }
   // disk change while playing: no reset (multi-disk games)
-  return {false, false, fromStartup};
+  return {false, false, fromStartup, false};
 }
 
 #endif // TDECK_GAMEATTACH_H

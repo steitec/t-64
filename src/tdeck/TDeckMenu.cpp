@@ -213,6 +213,9 @@ bool TDeckMenu::attachGame(const D64Entry &e, bool defaultPort2,
                            bool fromStartup) {
   Cartridge *inserted = cpu->getCartridge();
   AttachPlan plan = planAttach(inserted != nullptr, e.cart, fromStartup);
+  if (plan.saveFirst) {
+    saveCartIfPending(); // the same cartridge may be loaded again below
+  }
   LoadedCart loaded;
   attachError.clear();
   if (e.cart && !loadCart(e.file, loaded, attachError)) {
@@ -221,9 +224,6 @@ bool TDeckMenu::attachGame(const D64Entry &e, bool defaultPort2,
     return false;
   }
   if (plan.detachCart && inserted) {
-    if (saveTimer.pending(inserted->flashWriteCount())) {
-      saveCart();
-    }
     cpu->detachCartridge();
   }
   if (e.cart) {
