@@ -14,7 +14,7 @@ are `.d64` files on the SD card, and the sound comes out of the built-in speaker
 <img src="https://raw.githubusercontent.com/wiki/steitec/t-64/images/basic.png" alt="C64 BASIC" width="320">
 </p>
 
-**Documentation with more screenshots: [Wiki](https://github.com/steitec/t-64/wiki)** · Details: [docs/TDECK.md](docs/TDECK.md)
+**Documentation with more screenshots: [Wiki](https://github.com/steitec/t-64/wiki)** · Details: [docs/TDECK.md](docs/TDECK.md) · [Changelog](CHANGELOG.md)
 
 ### Quick install with T-Boot
 

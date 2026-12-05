@@ -1,0 +1,32 @@
+# Changelog
+
+Changes of t-64, the LilyGO T-Deck port of [T-HMI-C64](https://github.com/retroelec/T-HMI-C64). Releases are git
+tags `vMAJOR.MINOR.PATCH` with an app image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes
+the version from `git describe`, so builds between releases show e.g. `0.1.2-3-gabc1234`.
+
+## 0.1.2 – 2026-12-05
+
+- Game list, menu, special keys and messages in English (before: German).
+- README starts with the T-Deck section: screenshots, what works, quick install with T-Boot.
+
+## 0.1.1 – 2026-12-04
+
+- Screenshot of the display over USB: `scripts/t64_screenshot.py` (PNG, 320x240; `--scale 2` for 640x480).
+- Menu with inverted header.
+- Game list: a `>` at the end marks names that are too long for the line.
+- Wiki with screenshots: https://github.com/steitec/t-64/wiki
+
+## 0.1.0 – 2026-12-04
+
+First release.
+
+- Picture on the built-in display, built-in keyboard as C64 keyboard.
+- Trackball as joystick (port 1/2, remembered per game), click = fire, hold 1 s = menu.
+- Games as `.d64` in `/c64/` on the SD card, game list with autostart; copy games over USB with
+  `scripts/t64_upload.py`.
+- SID sound through the built-in speaker.
+- Menu: special keys (F1–F8, RUN/STOP, RESTORE …), change disk, joystick port, volume, trackball hold time, reset,
+  power off, back to T-Boot.
+- Runs as a T-Boot slot; T-Boot shows it as t-64 with its version.
+- Floppy: memory commands with missing arguments are rejected instead of reading past the end of the buffer
+  (crashed with Boulder Dash UX1).
