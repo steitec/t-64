@@ -91,15 +91,15 @@ private:
   void check4extcmd();
 
 public:
+  // cartridge port; call only while the CPU is halted (cpuhalted == true)
+  void attachCartridge(std::unique_ptr<Cartridge> c);
+  void detachCartridge();
+  Cartridge *getCartridge() { return cart.get(); }
+  // power-on state: memory, VIC, CIAs, SID, floppy (drops the disk), cartridge
+  void coldReset();
 #ifdef BOARD_T_DECK
   // access for the T-Deck menu (tdeck/TDeckMenu)
   uint8_t *getRam() { return ram; }
-  // call only while the CPU is halted (cpuhalted == true)
-  void attachCartridge(std::unique_ptr<Cartridge> c);
-  void detachCartridge();
-  // power-on state: memory, VIC, CIAs, SID, floppy (drops the disk), cartridge
-  void coldReset();
-  Cartridge *getCartridge() { return cart.get(); }
   JoystickDriver *getJoystick() { return joystick; }
 #endif
   VIC vic;
