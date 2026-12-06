@@ -4,7 +4,7 @@ Changes of t-64, the LilyGO T-Deck port of [T-HMI-C64](https://github.com/retroe
 tags `vMAJOR.MINOR.PATCH` with an app image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes
 the version from `git describe`, so builds between releases show e.g. `0.1.2-3-gabc1234`.
 
-## Unreleased
+## 0.2.1 – 2026-12-06
 
 - Menu item "Fire key" (off/Space/A): the chosen key fires as well (a short shot per press, the keyboard reports no
   release; hold fire with the trackball click). A is for games that use space, e.g. pause in Maniac Mansion. Off
