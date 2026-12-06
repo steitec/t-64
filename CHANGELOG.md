@@ -6,8 +6,9 @@ the version from `git describe`, so builds between releases show e.g. `0.1.2-3-g
 
 ## Unreleased
 
-- Menu item "Space = fire": the space bar fires as well (a short shot per press, the keyboard reports no release;
-  hold fire with the trackball click). Off by default, space is then the C64 space key as before.
+- Menu item "Fire key" (off/Space/A): the chosen key fires as well (a short shot per press, the keyboard reports no
+  release; hold fire with the trackball click). A is for games that use space, e.g. pause in Maniac Mansion. Off
+  by default, the key is then the C64 key as before.
 
 ## 0.2.0 – 2026-12-05
 

@@ -48,9 +48,9 @@ public:
   void releaseAll();
   // last typed character for the menu (0 = none); clears it
   uint8_t takeMenuChar() { return menuChar.exchange(0); }
-  // space as joystick fire: calls onFire instead of pressing C64 space
+  // a key as joystick fire: calls onFire instead of pressing the C64 key
   void setFireHandler(std::function<void()> onFire) { fireHandler = onFire; }
-  void setSpaceFire(bool on) { spaceFire.store(on); }
+  void setFireKey(uint8_t key) { fireKey.store(key); } // see nextFireKey()
 
 private:
   static void pollTask(void *param);
@@ -66,7 +66,7 @@ private:
   std::atomic<uint8_t> menuChar{0};
   bool present = false;
   std::function<void()> fireHandler;
-  std::atomic<bool> spaceFire{false};
+  std::atomic<uint8_t> fireKey{0};
 };
 
 #endif

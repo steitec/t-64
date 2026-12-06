@@ -58,7 +58,7 @@ void TDeckMenu::init(C64Sys *c, BoardDriver *b) {
   tb->setHoldMs(settings.holdMs);
   TrackballJoystick *joy = tb;
   kb->setFireHandler([joy]() { joy->keyFire(); });
-  kb->setSpaceFire(settings.spaceFire);
+  kb->setFireKey(settings.fireKey);
 }
 
 void TDeckMenu::loop() {
@@ -317,9 +317,9 @@ std::string TDeckMenu::itemText(MenuItem m) {
   case MenuItem::TrackballHold:
     snprintf(buf, sizeof(buf), "Trackball hold:  < %d ms >", settings.holdMs);
     return buf;
-  case MenuItem::SpaceFire:
-    snprintf(buf, sizeof(buf), "Space = fire:    < %s >",
-             settings.spaceFire ? "on" : "off");
+  case MenuItem::FireKey:
+    snprintf(buf, sizeof(buf), "Fire key:        < %s >",
+             fireKeyLabel(settings.fireKey));
     return buf;
   case MenuItem::Reset: return "Reset (restart the C64)";
   case MenuItem::PowerOff: return "Power off";
@@ -328,9 +328,9 @@ std::string TDeckMenu::itemText(MenuItem m) {
   return "";
 }
 
-void TDeckMenu::toggleSpaceFire() {
-  settings.spaceFire = !settings.spaceFire;
-  kb->setSpaceFire(settings.spaceFire);
+void TDeckMenu::changeFireKey(int dir) {
+  settings.fireKey = nextFireKey(settings.fireKey, dir);
+  kb->setFireKey(settings.fireKey);
 }
 
 void TDeckMenu::drawMenu(const std::vector<MenuItem> &items, int sel) {
@@ -432,8 +432,8 @@ void TDeckMenu::runInGameMenu() {
                                         HOLD_MIN, HOLD_MAX);
         tb->setHoldMs(settings.holdMs);
         settingsChanged = true;
-      } else if (cur == MenuItem::SpaceFire) {
-        toggleSpaceFire();
+      } else if (cur == MenuItem::FireKey) {
+        changeFireKey(dir);
         settingsChanged = true;
       }
       redraw = true;
@@ -459,8 +459,8 @@ void TDeckMenu::runInGameMenu() {
         saveGamePort(currentEntry.file, cpu->joystickmode);
       }
       break;
-    case MenuItem::SpaceFire:
-      toggleSpaceFire();
+    case MenuItem::FireKey:
+      changeFireKey(1);
       settingsChanged = true;
       break;
     case MenuItem::Reset: {

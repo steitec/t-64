@@ -17,6 +17,7 @@
 #include "TDeckKB.h"
 #ifdef USE_TDECK_KEYBOARD
 #include "../ExtCmdQueue.h"
+#include "../tdeck/logic/MenuModel.h"
 #include "../platform/PlatformManager.h"
 #include <Wire.h>
 #include <freertos/FreeRTOS.h>
@@ -94,7 +95,7 @@ void TDeckKB::scanKeyboard() {
   uint16_t p = pending.exchange(0);
   if (p != 0) {
     uint8_t ch = (uint8_t)(p & 0xff);
-    if (ch == ' ' && spaceFire.load() && fireHandler) {
+    if (isFireKey(ch, fireKey.load()) && fireHandler) {
       fireHandler();
     } else {
       press(mapTDeckChar(ch), KEY_HOLD_SCANS);

@@ -8,7 +8,7 @@
 
 enum class MenuItem : uint8_t {
   Continue, SpecialKeys, ChangeDisk, JoyPort, Volume, TrackballHold,
-  SpaceFire, Reset, PowerOff, BackToTBoot
+  FireKey, Reset, PowerOff, BackToTBoot
 };
 
 std::vector<MenuItem> menuItems(bool underTBoot);
@@ -21,5 +21,10 @@ std::string gamePortKey(const std::string &file);
 
 int adjustSetting(int value, int dir, int step, int min, int max);
 uint8_t togglePort(uint8_t port); // 1 <-> 2
+
+// keyboard key that is joystick fire: 0 = off, ' ' = space, 'a' = A
+uint8_t nextFireKey(uint8_t key, int dir); // off -> Space -> A -> off
+bool isFireKey(uint8_t ch, uint8_t key);   // A matches a and A
+const char *fireKeyLabel(uint8_t key);
 
 #endif // TDECK_MENUMODEL_H
