@@ -1,5 +1,13 @@
 # t-64 – C64 emulator for the LilyGO T-Deck
 
+[![Release](https://img.shields.io/github/v/release/steitec/t-64?sort=semver)](https://github.com/steitec/t-64/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/steitec/t-64/total)](https://github.com/steitec/t-64/releases)
+[![License](https://img.shields.io/github/license/steitec/t-64)](LICENSE)
+[![Hardware](https://img.shields.io/badge/hardware-LilyGO%20T--Deck%20%2F%20Plus-blue)](https://lilygo.cc/products/t-deck)
+[![ESP32-S3](https://img.shields.io/badge/chip-ESP32--S3-orange)](https://www.espressif.com/en/products/socs/esp32-s3)
+[![T-Boot catalog](https://img.shields.io/badge/T--Boot-in%20catalog-teal)](https://github.com/steitec/t-boot-catalog)
+[![Wiki](https://img.shields.io/badge/docs-wiki-informational)](https://github.com/steitec/t-64/wiki)
+
 **t-64** is a fork of [T-HMI-C64](https://github.com/retroelec/T-HMI-C64) by retroelec for the **LilyGO T-Deck** and
 **T-Deck Plus**: C64 games on the go. The built-in keyboard is the C64 keyboard, the trackball is the joystick, games
 are `.d64` files on the SD card, and the sound comes out of the built-in speaker. It runs as a slot of
