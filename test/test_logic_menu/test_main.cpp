@@ -23,7 +23,8 @@ void test_first_item_is_continue() {
 void test_all_required_items_present() {
   auto m = menuItems(false);
   for (MenuItem id : {MenuItem::SpecialKeys, MenuItem::ChangeDisk, MenuItem::JoyPort,
-                      MenuItem::Volume, MenuItem::TrackballHold, MenuItem::Reset,
+                      MenuItem::Volume, MenuItem::TrackballHold, MenuItem::SpaceFire,
+                      MenuItem::Reset,
                       MenuItem::PowerOff}) {
     TEST_ASSERT_TRUE(hasItem(m, id));
   }

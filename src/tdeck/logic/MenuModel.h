@@ -8,7 +8,7 @@
 
 enum class MenuItem : uint8_t {
   Continue, SpecialKeys, ChangeDisk, JoyPort, Volume, TrackballHold,
-  Reset, PowerOff, BackToTBoot
+  SpaceFire, Reset, PowerOff, BackToTBoot
 };
 
 std::vector<MenuItem> menuItems(bool underTBoot);

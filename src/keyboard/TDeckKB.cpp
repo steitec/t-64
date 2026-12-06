@@ -93,8 +93,13 @@ void TDeckKB::releaseAll() {
 void TDeckKB::scanKeyboard() {
   uint16_t p = pending.exchange(0);
   if (p != 0) {
-    press(mapTDeckChar((uint8_t)(p & 0xff)), KEY_HOLD_SCANS);
-    return;
+    uint8_t ch = (uint8_t)(p & 0xff);
+    if (ch == ' ' && spaceFire.load() && fireHandler) {
+      fireHandler();
+    } else {
+      press(mapTDeckChar(ch), KEY_HOLD_SCANS);
+      return;
+    }
   }
   portENTER_CRITICAL(&mux);
   latch.tick();

@@ -4,6 +4,11 @@ Changes of t-64, the LilyGO T-Deck port of [T-HMI-C64](https://github.com/retroe
 tags `vMAJOR.MINOR.PATCH` with an app image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes
 the version from `git describe`, so builds between releases show e.g. `0.1.2-3-gabc1234`.
 
+## Unreleased
+
+- Menu item "Space = fire": the space bar fires as well (a short shot per press, the keyboard reports no release;
+  hold fire with the trackball click). Off by default, space is then the C64 space key as before.
+
 ## 0.2.0 – 2026-12-05
 
 - Cartridges (`.crt`): normal 8K/16K/Ultimax, Ocean, Magic Desk, EasyFlash with saving to `<name>.sav`.

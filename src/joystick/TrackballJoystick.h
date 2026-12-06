@@ -37,12 +37,15 @@ public:
   // raw pulses since the last call (for menu navigation); also clears them
   void takePulses(int &up, int &down, int &left, int &right);
   bool buttonDown() const;
+  // short fire from a keyboard key (any task)
+  void keyFire() { keyFirePending.store(true); }
 
 private:
   static void pollTask(void *param);
   TrackballLogic logic;
   std::atomic<uint8_t> joyValue{0xff};
   std::atomic<bool> menuRequest{false};
+  std::atomic<bool> keyFirePending{false};
   std::atomic<uint32_t> holdMs{120};
   std::atomic<int> navPulses[4];
 };

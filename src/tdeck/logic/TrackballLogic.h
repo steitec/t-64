@@ -12,13 +12,17 @@ enum class TbDir : uint8_t { Up = 0, Down = 1, Left = 2, Right = 3 };
 // cursor up while held then cross the screen quickly). A pulse in the opposite
 // direction ends the old one at once. A click is fire; holding it for menuMs requests the menu instead (fire
 // is released then and stays released until the button goes up).
+// keyFire() is fire from a keyboard key (space): the stock keyboard firmware
+// sends no release, so it holds fire for KEY_FIRE_MS and never opens the menu.
 class TrackballLogic {
 public:
   static constexpr uint32_t FAST_GAP_MS = 100;
   static constexpr uint32_t FAST_HOLD_MS = 150;
+  static constexpr uint32_t KEY_FIRE_MS = 50;
   explicit TrackballLogic(uint32_t holdMs = 120, uint32_t menuMs = 1000);
   void pulse(TbDir d, uint32_t nowMs);
   void button(bool pressed, uint32_t nowMs);
+  void keyFire(uint32_t nowMs);
   // C64 layout, active low: bit0 up, 1 down, 2 left, 3 right, 4 fire
   uint8_t joyBits(uint32_t nowMs) const;
   bool takeMenuRequest(); // true exactly once per long click
@@ -35,6 +39,8 @@ private:
   uint32_t lastPulse[4] = {0, 0, 0, 0};
   bool pressed = false;
   uint32_t pressTime = 0;
+  bool keyFireActive = false;
+  uint32_t keyFireTime = 0;
   mutable bool menuFired = false;
   mutable bool menuRequest = false;
 };

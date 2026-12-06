@@ -40,6 +40,7 @@ private:
   int pickSpecialKey();
   void drawMenu(const std::vector<MenuItem> &items, int sel);
   std::string itemText(MenuItem m);
+  void toggleSpaceFire();
   void halt();
   void resume();
   void pollAutostart();

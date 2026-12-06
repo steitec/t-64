@@ -17,6 +17,7 @@ Settings loadSettings() {
   if (p.begin(ns(), true)) {
     s.volume = p.getUChar("vol", s.volume);
     s.holdMs = p.getUShort("hold", s.holdMs);
+    s.spaceFire = p.getBool("spcfire", s.spaceFire);
     p.end();
   }
   return s;
@@ -27,6 +28,7 @@ void saveSettings(const Settings &s) {
   if (p.begin(ns(), false)) {
     p.putUChar("vol", s.volume);
     p.putUShort("hold", s.holdMs);
+    p.putBool("spcfire", s.spaceFire);
     p.end();
   }
 }

@@ -6,7 +6,7 @@ std::vector<MenuItem> menuItems(bool underTBoot) {
   std::vector<MenuItem> m = {MenuItem::Continue,  MenuItem::SpecialKeys,
                              MenuItem::ChangeDisk, MenuItem::JoyPort,
                              MenuItem::Volume,     MenuItem::TrackballHold,
-                             MenuItem::Reset,      MenuItem::PowerOff};
+                             MenuItem::SpaceFire,  MenuItem::Reset,      MenuItem::PowerOff};
   if (underTBoot) {
     m.push_back(MenuItem::BackToTBoot);
   }

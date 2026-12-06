@@ -25,6 +25,7 @@
 #include "KeyboardDriver.h"
 #include <atomic>
 #include <cstdint>
+#include <functional>
 
 // Built-in T-Deck keyboard (ESP32-C3 with stock firmware on I2C 0x55).
 // The stock firmware sends one character per key press and no release event,
@@ -47,6 +48,9 @@ public:
   void releaseAll();
   // last typed character for the menu (0 = none); clears it
   uint8_t takeMenuChar() { return menuChar.exchange(0); }
+  // space as joystick fire: calls onFire instead of pressing C64 space
+  void setFireHandler(std::function<void()> onFire) { fireHandler = onFire; }
+  void setSpaceFire(bool on) { spaceFire.store(on); }
 
 private:
   static void pollTask(void *param);
@@ -61,6 +65,8 @@ private:
   std::atomic<uint16_t> pending{0}; // 0x100 | char, filled by pollTask
   std::atomic<uint8_t> menuChar{0};
   bool present = false;
+  std::function<void()> fireHandler;
+  std::atomic<bool> spaceFire{false};
 };
 
 #endif
