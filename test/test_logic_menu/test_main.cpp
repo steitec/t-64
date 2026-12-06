@@ -23,7 +23,8 @@ void test_first_item_is_continue() {
 void test_all_required_items_present() {
   auto m = menuItems(false);
   for (MenuItem id : {MenuItem::SpecialKeys, MenuItem::ChangeDisk, MenuItem::JoyPort,
-                      MenuItem::Volume, MenuItem::TrackballHold, MenuItem::Reset,
+                      MenuItem::Volume, MenuItem::TrackballHold, MenuItem::FireKey,
+                      MenuItem::Reset,
                       MenuItem::PowerOff}) {
     TEST_ASSERT_TRUE(hasItem(m, id));
   }
@@ -54,6 +55,31 @@ void test_special_key_labels_cover_all_keys() {
   TEST_ASSERT_EQUAL_STRING("RUN/STOP", specialKeyLabel(SpecialKey::RunStop));
 }
 
+void test_fire_key_cycles_off_space_a() {
+  TEST_ASSERT_EQUAL_UINT8(' ', nextFireKey(0, 1));
+  TEST_ASSERT_EQUAL_UINT8('a', nextFireKey(' ', 1));
+  TEST_ASSERT_EQUAL_UINT8(0, nextFireKey('a', 1));
+  TEST_ASSERT_EQUAL_UINT8('a', nextFireKey(0, -1));
+  TEST_ASSERT_EQUAL_UINT8(0, nextFireKey(' ', -1));
+}
+void test_fire_key_unknown_value_restarts_at_off() {
+  TEST_ASSERT_EQUAL_UINT8(' ', nextFireKey('x', 1));
+}
+void test_fire_key_matches_case_insensitive() {
+  TEST_ASSERT_TRUE(isFireKey('a', 'a'));
+  TEST_ASSERT_TRUE(isFireKey('A', 'a'));
+  TEST_ASSERT_TRUE(isFireKey(' ', ' '));
+  TEST_ASSERT_FALSE(isFireKey(' ', 'a'));
+  TEST_ASSERT_FALSE(isFireKey('b', 'a'));
+  TEST_ASSERT_FALSE(isFireKey(0, 0)); // off never fires
+  TEST_ASSERT_FALSE(isFireKey(' ', 0));
+}
+void test_fire_key_labels() {
+  TEST_ASSERT_EQUAL_STRING("off", fireKeyLabel(0));
+  TEST_ASSERT_EQUAL_STRING("Space", fireKeyLabel(' '));
+  TEST_ASSERT_EQUAL_STRING("A", fireKeyLabel('a'));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_tboot_item_only_under_tboot);
@@ -63,5 +89,9 @@ int main() {
   RUN_TEST(test_adjust_clamps);
   RUN_TEST(test_toggle_port);
   RUN_TEST(test_special_key_labels_cover_all_keys);
+  RUN_TEST(test_fire_key_cycles_off_space_a);
+  RUN_TEST(test_fire_key_unknown_value_restarts_at_off);
+  RUN_TEST(test_fire_key_matches_case_insensitive);
+  RUN_TEST(test_fire_key_labels);
   return UNITY_END();
 }

@@ -62,11 +62,12 @@ real 1541: games with their own fast loader or copy protection may hang. Cracked
 | After start | game list; trackball up/down, left/right = page, click/Enter = load and start, `q`/Backspace = BASIC |
 | Trackball | joystick (port 2 by default; a single pulse holds the direction for the hold time, 120 ms by default; fast rolling holds it for at least 150 ms) |
 | Short click | fire |
+| Space or A | fire as well, if chosen as "Fire key" in the menu (a short shot of about 50 ms per press; hold fire with the click) |
 | Hold click 1 s | menu |
 | Keyboard | C64 keyboard (Alt + key gives the digits and symbols printed on the keys) |
 
 Menu: continue, special keys (F1–F8, RUN/STOP, RESTORE, C=, CTRL, cursor keys, CLR/HOME, SHIFT+RUN/STOP),
-change disk, joystick port 1/2 (remembered per game), volume, trackball hold time (20–250 ms; lower = finer steps), reset, power off (a click wakes
+change disk, joystick port 1/2 (remembered per game), volume, trackball hold time (20–250 ms; lower = finer steps), fire key (off/Space/A, off by default), reset, power off (a click wakes
 the T-Deck again), back to T-Boot (only under T-Boot). Settings are kept in NVS (under T-Boot in the slot's own
 namespace).
 

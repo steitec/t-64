@@ -8,6 +8,7 @@
 struct Settings {
   uint8_t volume = 64;   // SID emulation volume 0..255
   uint16_t holdMs = 120; // trackball hold time
+  uint8_t fireKey = 0;    // key that is joystick fire: 0 off, ' ', 'a'
 };
 
 // NVS namespace: T-Boot's per-slot namespace under T-Boot, else "t64"

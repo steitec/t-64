@@ -123,6 +123,38 @@ void test_first_pulse_after_wrap_is_short() {
   TEST_ASSERT_FALSE(active(t.joyBits(91), UP));
 }
 
+void test_key_fire_is_short_fire() {
+  TrackballLogic t;
+  t.keyFire(100);
+  TEST_ASSERT_TRUE(active(t.joyBits(100), FIRE));
+  TEST_ASSERT_TRUE(active(t.joyBits(100 + TrackballLogic::KEY_FIRE_MS), FIRE));
+  TEST_ASSERT_FALSE(active(t.joyBits(101 + TrackballLogic::KEY_FIRE_MS), FIRE));
+}
+void test_key_fire_keeps_direction() {
+  TrackballLogic t(120);
+  t.pulse(TbDir::Left, 0);
+  t.keyFire(10);
+  TEST_ASSERT_EQUAL_HEX8(0xff & ~LEFT & ~FIRE, t.joyBits(20));
+}
+void test_key_fire_does_not_open_menu() {
+  TrackballLogic t;
+  t.keyFire(0);
+  t.joyBits(5000);
+  TEST_ASSERT_FALSE(t.takeMenuRequest());
+}
+void test_key_fire_repeat_extends() {
+  TrackballLogic t;
+  t.keyFire(0);
+  t.keyFire(40);
+  TEST_ASSERT_TRUE(active(t.joyBits(40 + TrackballLogic::KEY_FIRE_MS), FIRE));
+}
+void test_key_fire_after_wrap() {
+  TrackballLogic t;
+  t.keyFire(0xfffffff0u);
+  TEST_ASSERT_TRUE(active(t.joyBits(0x10), FIRE));
+  TEST_ASSERT_FALSE(active(t.joyBits(0x10 + TrackballLogic::KEY_FIRE_MS), FIRE));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_idle_is_ff);
@@ -142,5 +174,10 @@ int main() {
   RUN_TEST(test_fast_hold_never_shorter_than_setting);
   RUN_TEST(test_other_direction_does_not_count_as_fast);
   RUN_TEST(test_first_pulse_after_wrap_is_short);
+  RUN_TEST(test_key_fire_is_short_fire);
+  RUN_TEST(test_key_fire_keeps_direction);
+  RUN_TEST(test_key_fire_does_not_open_menu);
+  RUN_TEST(test_key_fire_repeat_extends);
+  RUN_TEST(test_key_fire_after_wrap);
   return UNITY_END();
 }

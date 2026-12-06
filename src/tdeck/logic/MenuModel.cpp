@@ -6,7 +6,7 @@ std::vector<MenuItem> menuItems(bool underTBoot) {
   std::vector<MenuItem> m = {MenuItem::Continue,  MenuItem::SpecialKeys,
                              MenuItem::ChangeDisk, MenuItem::JoyPort,
                              MenuItem::Volume,     MenuItem::TrackballHold,
-                             MenuItem::Reset,      MenuItem::PowerOff};
+                             MenuItem::FireKey,    MenuItem::Reset,      MenuItem::PowerOff};
   if (underTBoot) {
     m.push_back(MenuItem::BackToTBoot);
   }
@@ -39,3 +39,38 @@ int adjustSetting(int value, int dir, int step, int min, int max) {
 }
 
 uint8_t togglePort(uint8_t port) { return port == 2 ? 1 : 2; }
+
+namespace {
+constexpr uint8_t FIRE_KEYS[] = {0, ' ', 'a'};
+constexpr int FIRE_KEY_COUNT = sizeof(FIRE_KEYS);
+} // namespace
+
+uint8_t nextFireKey(uint8_t key, int dir) {
+  int i = 0;
+  while (i < FIRE_KEY_COUNT && FIRE_KEYS[i] != key) {
+    i++;
+  }
+  if (i == FIRE_KEY_COUNT) {
+    i = 0; // unknown value: start at "off"
+  }
+  i = (i + (dir < 0 ? FIRE_KEY_COUNT - 1 : 1)) % FIRE_KEY_COUNT;
+  return FIRE_KEYS[i];
+}
+
+bool isFireKey(uint8_t ch, uint8_t key) {
+  if (key == 0) {
+    return false;
+  }
+  if (ch >= 'A' && ch <= 'Z') {
+    ch = ch - 'A' + 'a';
+  }
+  return ch == key;
+}
+
+const char *fireKeyLabel(uint8_t key) {
+  switch (key) {
+  case ' ': return "Space";
+  case 'a': return "A";
+  default: return "off";
+  }
+}

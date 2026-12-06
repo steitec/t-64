@@ -28,12 +28,20 @@ void TrackballLogic::button(bool down, uint32_t nowMs) {
   pressed = down;
 }
 
+void TrackballLogic::keyFire(uint32_t nowMs) {
+  keyFireActive = true;
+  keyFireTime = nowMs;
+}
+
 uint8_t TrackballLogic::joyBits(uint32_t nowMs) const {
   uint8_t bits = 0xff;
   for (uint8_t i = 0; i < 4; i++) {
     if (dirActive[i] && (uint32_t)(nowMs - dirTime[i]) <= dirHold[i]) {
       bits &= (uint8_t) ~(1 << i);
     }
+  }
+  if (keyFireActive && (uint32_t)(nowMs - keyFireTime) <= KEY_FIRE_MS) {
+    bits &= (uint8_t) ~(1 << 4);
   }
   if (pressed && !menuFired) {
     if ((uint32_t)(nowMs - pressTime) >= menuMs) {
