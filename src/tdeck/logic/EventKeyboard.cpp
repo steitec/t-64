@@ -129,6 +129,13 @@ void EventKeyboard::pressKey(uint8_t key, uint32_t nowMs, EventActions &a) {
 
 void EventKeyboard::newSlot(uint8_t key, uint8_t dc00, uint8_t dc01, uint8_t mods,
                             uint32_t nowMs) {
+  // typing rollover: older keys pressed only a moment ago are hidden from now on,
+  // keys held longer are deliberate holding and stay (several keys at once)
+  for (Slot &o : slots) {
+    if (o.used && !o.fire && !o.hidden && (uint32_t)(nowMs - o.pressMs) < ROLLOVER_MS) {
+      o.hidden = true;
+    }
+  }
   Slot &s = slots[key];
   s = Slot{};
   s.used = true;
@@ -161,6 +168,22 @@ void EventKeyboard::releaseKey(uint8_t key, uint32_t nowMs, EventActions &a) {
 
 EventActions EventKeyboard::onEvent(uint8_t ev, uint32_t nowMs) {
   EventActions a;
+  if (ev == 0x7f) {
+    // overflow: events were lost. Start over; after 0x07 the keyboard reports
+    // every key still held as a fresh press.
+    for (const Slot &s : slots) {
+      if (s.fire) {
+        a.fire = 0;
+      }
+    }
+    releaseAll();
+    for (uint8_t k = 0; k < KEY_COUNT; k++) {
+      down[k] = false;
+      ignored[k] = false;
+    }
+    a.resync = true;
+    return a;
+  }
   const uint8_t n = ev & 0x7f;
   if (n == 0 || n > KEY_COUNT) {
     return a;

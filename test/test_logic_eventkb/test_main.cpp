@@ -303,6 +303,90 @@ void test_fire_key_off_space_types() {
   TEST_ASSERT_TRUE(has(matrixAt(kb, 10), C64_KEYCODE_SPACE));
 }
 
+// ---- task 5: typing rollover, overflow, releaseAll ----
+void test_typing_rollover_hides_older() {
+  EventKeyboard kb;
+  press(kb, A, 0);
+  press(kb, B, 60); // a still held: typing overlap
+  Rows m = matrixAt(kb, 100);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_B));
+  TEST_ASSERT_FALSE(has(m, C64_KEYCODE_A));
+  release(kb, B, 120);
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 200))); // a stays hidden although held
+}
+void test_long_holds_accumulate() {
+  EventKeyboard kb;
+  press(kb, A, 0);
+  press(kb, B, 200);
+  press(kb, C, 400);
+  Rows m = matrixAt(kb, 500);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_A));
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_B));
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_C));
+}
+void test_mixed_hold_then_tap() {
+  EventKeyboard kb;
+  press(kb, A, 0);
+  press(kb, B, 300);
+  press(kb, C, 350);
+  Rows m = matrixAt(kb, 400);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_A));
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_C));
+  TEST_ASSERT_FALSE(has(m, C64_KEYCODE_B));
+}
+void test_rollover_keeps_physical_shift() {
+  EventKeyboard kb;
+  press(kb, LSHIFT, 0);
+  press(kb, A, 10);
+  Rows m = matrixAt(kb, 100);
+  TEST_ASSERT_TRUE(hasShift(m));
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_A));
+}
+void test_rollover_hidden_key_back_when_pressed_again() {
+  EventKeyboard kb;
+  press(kb, A, 0);
+  press(kb, B, 60);
+  release(kb, A, 80);
+  press(kb, A, 300);
+  TEST_ASSERT_TRUE(has(matrixAt(kb, 350), C64_KEYCODE_A));
+}
+void test_overflow_resync() {
+  EventKeyboard kb;
+  press(kb, A, 0);
+  EventActions a = kb.onEvent(0x7f, 100);
+  TEST_ASSERT_TRUE(a.resync);
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 110)));
+  press(kb, A, 120); // the keyboard reports held keys again after 0x07
+  TEST_ASSERT_TRUE(has(matrixAt(kb, 130), C64_KEYCODE_A));
+}
+void test_release_all_clears_and_ignores_held() {
+  EventKeyboard kb;
+  press(kb, A, 0);
+  press(kb, ALT, 10);
+  tap(kb, C, 10);
+  release(kb, ALT, 20);
+  kb.releaseAll();
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 30)));
+  release(kb, A, 40);
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 50)));
+  press(kb, B, 60);
+  Rows m = matrixAt(kb, 100);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_B));
+  TEST_ASSERT_FALSE(hasCbm(m));
+}
+void test_release_all_ignores_held_shift() {
+  EventKeyboard kb;
+  press(kb, LSHIFT, 0);
+  kb.releaseAll();
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 10)));
+}
+void test_overflow_releases_fire() {
+  EventKeyboard kb;
+  kb.setFireKey(' ');
+  press(kb, SPACE, 0);
+  TEST_ASSERT_EQUAL_INT8(0, kb.onEvent(0x7f, 10).fire);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_letter_held_until_release);
@@ -331,5 +415,14 @@ int main() {
   RUN_TEST(test_fire_key_not_in_matrix);
   RUN_TEST(test_fire_key_a_matches_shifted);
   RUN_TEST(test_fire_key_off_space_types);
+  RUN_TEST(test_typing_rollover_hides_older);
+  RUN_TEST(test_long_holds_accumulate);
+  RUN_TEST(test_mixed_hold_then_tap);
+  RUN_TEST(test_rollover_keeps_physical_shift);
+  RUN_TEST(test_rollover_hidden_key_back_when_pressed_again);
+  RUN_TEST(test_overflow_resync);
+  RUN_TEST(test_release_all_clears_and_ignores_held);
+  RUN_TEST(test_release_all_ignores_held_shift);
+  RUN_TEST(test_overflow_releases_fire);
   return UNITY_END();
 }
