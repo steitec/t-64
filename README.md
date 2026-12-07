@@ -43,7 +43,7 @@ and copy it to the SD card. Then install it in T-Boot (**SD** → file → slot)
 - Trackball joystick in port 1 or 2 (remembered per game): roll = direction, click = fire
 - Game list with autostart for `.d64` files from the SD card. You can change disks while a game runs.
 - Cartridges (`.crt`): normal 8K/16K/Ultimax, Ocean, Magic Desk, EasyFlash. EasyFlash games save to `<name>.sav`.
-- Menu (hold click for 1 s): special keys (F1–F8, RUN/STOP, RESTORE, C=, …), reset, power off, back to T-Boot
+- Menu (hold click for 1 s): special keys (F1–F8, RUN/STOP, RESTORE, C=, …), sleep after 1/5/10 min, reset, power off, back to T-Boot
 - USB tools: copy games to the SD card and take screenshots without a card reader
 
 ### What does not work (yet)

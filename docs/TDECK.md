@@ -67,7 +67,8 @@ real 1541: games with their own fast loader or copy protection may hang. Cracked
 | Keyboard | C64 keyboard (Sym + key gives the digits and symbols printed on the keys) |
 
 Menu: continue, special keys (F1–F8, RUN/STOP, RESTORE, C=, CTRL, cursor keys, CLR/HOME, SHIFT+RUN/STOP),
-change disk, joystick port 1/2 (remembered per game), volume, trackball hold time (20–250 ms; lower = finer steps), fire key (off/Space/A, off by default), reset, power off (a click wakes
+change disk, joystick port 1/2 (remembered per game), volume, trackball hold time (20–250 ms; lower = finer steps), fire key (off/Space/A, off by default), sleep after
+(off/1/5/10 min, 5 by default: display and keyboard light off, game paused, a click wakes and it continues), reset, power off (a click wakes
 the T-Deck again), back to T-Boot (only under T-Boot). Settings are kept in NVS (under T-Boot in the slot's own
 namespace).
 

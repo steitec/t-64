@@ -13,6 +13,9 @@ the version from `git describe`, so builds between releases show e.g. `0.1.2-3-g
   RESTORE, Alt + C / Alt + K = C= / CTRL for the next key, Alt + B = keyboard light.
 - With the stock keyboard firmware nothing changes.
 - Docs: Sym + key (not Alt) gives the printed digits and symbols.
+- Menu item "Sleep after" (off/1/5/10 min, 5 by default): without a key or trackball input for that long the
+  game pauses and the display goes dark (with the T-Keyboard firmware also the keyboard light); a trackball click
+  wakes the T-Deck and the game continues where it stopped.
 - Fix: "Power off" restarted the T-Deck at once instead of staying off; the trackball click pin had no pull-up
   in deep sleep. A click wakes it again as before.
 
