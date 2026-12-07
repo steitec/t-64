@@ -46,13 +46,16 @@ private:
   };
 
   bool visible(const Slot &s, uint32_t nowMs) const;
+  bool altLayer(uint8_t key, EventActions &a, uint8_t &dc00, uint8_t &dc01, uint8_t &mods);
   void pressKey(uint8_t key, uint32_t nowMs, EventActions &a);
+  void newSlot(uint8_t key, uint8_t dc00, uint8_t dc01, uint8_t mods, uint32_t nowMs);
   void releaseKey(uint8_t key, uint32_t nowMs, EventActions &a);
 
   Slot slots[KEY_COUNT];
   bool down[KEY_COUNT] = {};    // physically held (as reported)
   bool ignored[KEY_COUNT] = {}; // held across releaseAll(): silent until pressed again
   uint32_t nextSeq = 1;
+  uint8_t armed = 0; // sticky MOD_CTRL / MOD_CBM for the next C64 key
   uint8_t fireKey = 0;
 };
 

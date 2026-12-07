@@ -156,6 +156,153 @@ void test_sym_without_symbol_uses_base() {
   TEST_ASSERT_TRUE(has(matrixAt(kb, 10), C64_KEYCODE_SPACE));
 }
 
+// ---- task 4: Alt layer, sticky C= / CTRL, fire key ----
+namespace {
+bool hasKey(const Rows &m, const C64Key &k) { return has(m, k.dc00, k.dc01); }
+bool hasCbm(const Rows &m) { return has(m, C64_KEYCODE_COMMODORE); }
+bool hasCtrl(const Rows &m) { return has(m, C64_KEYCODE_CTRL); }
+void tap(EventKeyboard &kb, uint8_t key, uint32_t t) {
+  press(kb, key, t);
+  release(kb, key, t + 5);
+}
+} // namespace
+
+void test_alt_f1_to_f8() {
+  const uint8_t keys[8] = {W, E, R, S, D, F, Z, X};
+  for (int i = 0; i < 8; i++) {
+    EventKeyboard kb;
+    press(kb, ALT, 0);
+    press(kb, keys[i], 0);
+    const C64Key f = mapSpecialKey((SpecialKey)((int)SpecialKey::F1 + i));
+    Rows m = matrixAt(kb, 100);
+    TEST_ASSERT_TRUE(hasKey(m, f));
+    TEST_ASSERT_EQUAL(i % 2 == 1, hasShift(m));
+    TEST_ASSERT_EQUAL(1 + (i % 2), count(m));
+  }
+}
+void test_alt_q_run_stop() {
+  EventKeyboard kb;
+  press(kb, ALT, 0);
+  press(kb, Q, 0);
+  const C64Key rs = mapSpecialKey(SpecialKey::RunStop);
+  TEST_ASSERT_TRUE(hasKey(matrixAt(kb, 500), rs));
+  release(kb, Q, 600);
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 700)));
+}
+void test_alt_shift_q_shift_run_stop() {
+  EventKeyboard kb;
+  press(kb, LSHIFT, 0);
+  press(kb, ALT, 0);
+  press(kb, Q, 10);
+  Rows m = matrixAt(kb, 100);
+  TEST_ASSERT_TRUE(hasKey(m, mapSpecialKey(SpecialKey::RunStop)));
+  TEST_ASSERT_TRUE(hasShift(m));
+}
+void test_alt_backspace_restore() {
+  EventKeyboard kb;
+  press(kb, ALT, 0);
+  EventActions a = press(kb, BACKSPACE, 0);
+  TEST_ASSERT_TRUE(a.restore);
+  TEST_ASSERT_EQUAL_UINT8(0, a.menuChar);
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 10)));
+}
+void test_sticky_cbm_applies_to_next_key() {
+  EventKeyboard kb;
+  press(kb, ALT, 0);
+  tap(kb, C, 0);
+  release(kb, ALT, 20);
+  press(kb, A, 100);
+  Rows m = matrixAt(kb, 200);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_A));
+  TEST_ASSERT_TRUE(hasCbm(m));
+  release(kb, A, 300);
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 300)));
+  press(kb, A, 400);
+  m = matrixAt(kb, 500);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_A));
+  TEST_ASSERT_FALSE(hasCbm(m));
+}
+void test_sticky_ctrl_with_sym_digit() {
+  EventKeyboard kb;
+  press(kb, ALT, 0);
+  tap(kb, K, 0);
+  release(kb, ALT, 20);
+  press(kb, SYM, 100);
+  press(kb, W, 100);
+  Rows m = matrixAt(kb, 200);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_1));
+  TEST_ASSERT_TRUE(hasCtrl(m));
+}
+void test_sticky_twice_disarms() {
+  EventKeyboard kb;
+  press(kb, ALT, 0);
+  tap(kb, C, 0);
+  tap(kb, C, 20);
+  release(kb, ALT, 30);
+  press(kb, A, 100);
+  TEST_ASSERT_FALSE(hasCbm(matrixAt(kb, 200)));
+}
+void test_sticky_both() {
+  EventKeyboard kb;
+  press(kb, ALT, 0);
+  tap(kb, C, 0);
+  tap(kb, K, 20);
+  release(kb, ALT, 30);
+  press(kb, A, 100);
+  Rows m = matrixAt(kb, 200);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_A));
+  TEST_ASSERT_TRUE(hasCbm(m));
+  TEST_ASSERT_TRUE(hasCtrl(m));
+}
+void test_alt_b_backlight() {
+  EventKeyboard kb;
+  press(kb, ALT, 0);
+  EventActions a = press(kb, B, 0);
+  TEST_ASSERT_TRUE(a.toggleBacklight);
+  TEST_ASSERT_EQUAL_UINT8(0, a.menuChar);
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 10)));
+}
+void test_alt_other_key_nothing() {
+  EventKeyboard kb;
+  press(kb, ALT, 0);
+  EventActions a = press(kb, A, 0);
+  TEST_ASSERT_EQUAL_UINT8(0, a.menuChar);
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 10)));
+}
+void test_fire_key_space() {
+  EventKeyboard kb;
+  kb.setFireKey(' ');
+  EventActions a = press(kb, SPACE, 0);
+  TEST_ASSERT_EQUAL_INT8(1, a.fire);
+  TEST_ASSERT_EQUAL_UINT8(' ', a.menuChar); // the menu still gets the character
+  TEST_ASSERT_EQUAL(0, count(matrixAt(kb, 10)));
+  TEST_ASSERT_EQUAL_INT8(0, release(kb, SPACE, 500).fire);
+}
+void test_fire_key_not_in_matrix() {
+  EventKeyboard kb;
+  kb.setFireKey(' ');
+  TEST_ASSERT_EQUAL_INT8(1, press(kb, SPACE, 0).fire);
+  TEST_ASSERT_EQUAL_INT8(-1, press(kb, A, 10).fire);
+  Rows m = matrixAt(kb, 100);
+  TEST_ASSERT_TRUE(has(m, C64_KEYCODE_A));
+  TEST_ASSERT_FALSE(has(m, C64_KEYCODE_SPACE));
+}
+void test_fire_key_a_matches_shifted() {
+  EventKeyboard kb;
+  kb.setFireKey('a');
+  press(kb, LSHIFT, 0);
+  TEST_ASSERT_EQUAL_INT8(1, press(kb, A, 0).fire);
+  TEST_ASSERT_FALSE(has(matrixAt(kb, 10), C64_KEYCODE_A));
+}
+void test_fire_key_off_space_types() {
+  EventKeyboard kb;
+  kb.setFireKey(0);
+  EventActions a = press(kb, SPACE, 0);
+  TEST_ASSERT_EQUAL_INT8(-1, a.fire);
+  TEST_ASSERT_EQUAL_UINT8(' ', a.menuChar);
+  TEST_ASSERT_TRUE(has(matrixAt(kb, 10), C64_KEYCODE_SPACE));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_letter_held_until_release);
@@ -170,5 +317,19 @@ int main() {
   RUN_TEST(test_modifier_keys_not_in_matrix);
   RUN_TEST(test_sym_mic_is_zero);
   RUN_TEST(test_sym_without_symbol_uses_base);
+  RUN_TEST(test_alt_f1_to_f8);
+  RUN_TEST(test_alt_q_run_stop);
+  RUN_TEST(test_alt_shift_q_shift_run_stop);
+  RUN_TEST(test_alt_backspace_restore);
+  RUN_TEST(test_sticky_cbm_applies_to_next_key);
+  RUN_TEST(test_sticky_ctrl_with_sym_digit);
+  RUN_TEST(test_sticky_twice_disarms);
+  RUN_TEST(test_sticky_both);
+  RUN_TEST(test_alt_b_backlight);
+  RUN_TEST(test_alt_other_key_nothing);
+  RUN_TEST(test_fire_key_space);
+  RUN_TEST(test_fire_key_not_in_matrix);
+  RUN_TEST(test_fire_key_a_matches_shifted);
+  RUN_TEST(test_fire_key_off_space_types);
   return UNITY_END();
 }
