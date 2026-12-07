@@ -55,9 +55,15 @@ static const char *TAG = "C64Sys";
 uint8_t C64Sys::getDC01(uint8_t dc00, bool xchgports) {
   // dc00: lines driven on the other port (rows on $DC00, or columns on $DC01
   // for a reverse scan with xchgports)
+  const bool inGameKey =
+      actInGameKeycodeChosen.load(std::memory_order_acquire) && (!xchgports);
+  uint8_t rows[8];
+  if (!inGameKey && keyboard->getKeyMatrix(rows)) {
+    return scanFullMatrix(dc00, rows, xchgports); // driver reports every held key
+  }
   uint8_t row = keyboard->getKBCodeDC00();
   uint8_t col = keyboard->getKBCodeDC01();
-  if (actInGameKeycodeChosen.load(std::memory_order_acquire) && (!xchgports)) {
+  if (inGameKey) {
     row = actInGameKeycode.dc00;
     col = actInGameKeycode.dc01;
   }

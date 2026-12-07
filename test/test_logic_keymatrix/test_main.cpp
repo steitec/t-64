@@ -57,6 +57,57 @@ void test_shift_alone_is_one_key() {
   TEST_ASSERT_EQUAL_HEX8(0xfd, scanKeyMatrix(0x00, NONE, NONE, MOD_SHIFT, true));
 }
 
+// ---- full matrix (drivers that report every held key) ----
+static void clearRows(uint8_t rows[8]) {
+  for (int i = 0; i < 8; i++) rows[i] = 0;
+}
+void test_full_matrix_empty() {
+  uint8_t rows[8];
+  clearRows(rows);
+  TEST_ASSERT_EQUAL_HEX8(0xff, scanFullMatrix(0x00, rows, false));
+  TEST_ASSERT_EQUAL_HEX8(0xff, scanFullMatrix(0x00, rows, true));
+}
+void test_full_matrix_matches_single_key() {
+  const uint8_t mods[] = {0, MOD_SHIFT, MOD_CTRL, MOD_CBM, MOD_SHIFT | MOD_CTRL | MOD_CBM};
+  const uint8_t sels[] = {0x00, 0xfd, 0xfe, 0x7f, 0xfb, 0xdf};
+  for (uint8_t m : mods) {
+    uint8_t rows[8];
+    clearRows(rows);
+    matrixAddKey(rows, 0xfd, 0xfb); // A: row 1, column 2
+    matrixAddModifiers(rows, m);
+    for (uint8_t sel : sels) {
+      for (int rev = 0; rev < 2; rev++) {
+        TEST_ASSERT_EQUAL_HEX8(scanKeyMatrix(sel, 0xfd, 0xfb, m, rev),
+                               scanFullMatrix(sel, rows, rev));
+      }
+    }
+  }
+}
+void test_full_matrix_two_keys_different_rows() {
+  uint8_t rows[8];
+  clearRows(rows);
+  matrixAddKey(rows, 0xfd, 0xfb); // A
+  matrixAddKey(rows, 0xef, 0xdf); // K: row 4, column 5
+  TEST_ASSERT_EQUAL_HEX8(0xfb, scanFullMatrix(0xfd, rows, false));
+  TEST_ASSERT_EQUAL_HEX8(0xdf, scanFullMatrix(0xef, rows, false));
+  TEST_ASSERT_EQUAL_HEX8(0xfb & 0xdf, scanFullMatrix(0x00, rows, false));
+}
+void test_full_matrix_reverse_two_keys() {
+  uint8_t rows[8];
+  clearRows(rows);
+  matrixAddKey(rows, 0xfd, 0xfb);
+  matrixAddKey(rows, 0xef, 0xdf);
+  TEST_ASSERT_EQUAL_HEX8(0xfd, scanFullMatrix(0xfb, rows, true));
+  TEST_ASSERT_EQUAL_HEX8(0xfd & 0xef, scanFullMatrix(0xdb, rows, true));
+}
+void test_add_key_ignores_none() {
+  uint8_t rows[8];
+  clearRows(rows);
+  matrixAddKey(rows, 0xff, 0xfb);
+  matrixAddKey(rows, 0xfd, 0xff);
+  for (int i = 0; i < 8; i++) TEST_ASSERT_EQUAL_HEX8(0, rows[i]);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_single_row_main_key);
@@ -70,5 +121,10 @@ int main() {
   RUN_TEST(test_reverse_all_columns_shift_f1);
   RUN_TEST(test_reverse_single_column);
   RUN_TEST(test_shift_alone_is_one_key);
+  RUN_TEST(test_full_matrix_empty);
+  RUN_TEST(test_full_matrix_matches_single_key);
+  RUN_TEST(test_full_matrix_two_keys_different_rows);
+  RUN_TEST(test_full_matrix_reverse_two_keys);
+  RUN_TEST(test_add_key_ignores_none);
   return UNITY_END();
 }

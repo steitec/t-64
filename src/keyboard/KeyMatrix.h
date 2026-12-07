@@ -36,4 +36,50 @@ inline uint8_t scanKeyMatrix(uint8_t selected, uint8_t row, uint8_t col,
   }
   return result;
 }
+// ---- full matrix: drivers that report every held key ----
+// rows[r] bit c set = key (row r, column c) pressed (active high), r/c as the
+// bit positions of the active-low dc00/dc01 masks used above.
+
+inline int matrixBit(uint8_t activeLowMask) {
+  for (int i = 0; i < 8; i++) {
+    if (!(activeLowMask & (1 << i))) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// add one key given as active-low one-bit masks (0xff = no key)
+inline void matrixAddKey(uint8_t rows[8], uint8_t dc00, uint8_t dc01) {
+  int r = matrixBit(dc00);
+  int c = matrixBit(dc01);
+  if (r >= 0 && c >= 0) {
+    rows[r] |= (uint8_t)(1 << c);
+  }
+}
+
+// add shift (left shift), ctrl and C= at their matrix positions
+inline void matrixAddModifiers(uint8_t rows[8], uint8_t modifiers) {
+  if (modifiers & MOD_SHIFT) matrixAddKey(rows, 0xfd, 0x7f);
+  if (modifiers & MOD_CTRL) matrixAddKey(rows, 0x7f, 0xfb);
+  if (modifiers & MOD_CBM) matrixAddKey(rows, 0x7f, 0xdf);
+}
+
+// same semantics as scanKeyMatrix(), for any number of held keys
+inline uint8_t scanFullMatrix(uint8_t selected, const uint8_t rows[8], bool reverse) {
+  uint8_t result = 0xff;
+  for (int r = 0; r < 8; r++) {
+    if (!rows[r]) {
+      continue;
+    }
+    if (reverse) {
+      if (rows[r] & (uint8_t)~selected) {
+        result &= (uint8_t) ~(1 << r);
+      }
+    } else if (!(selected & (1 << r))) {
+      result &= (uint8_t)~rows[r];
+    }
+  }
+  return result;
+}
 #endif // KEYMATRIX_H

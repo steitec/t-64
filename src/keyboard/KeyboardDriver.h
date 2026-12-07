@@ -74,6 +74,19 @@ public:
   virtual uint8_t getShiftctrlcode() = 0;
 
   /**
+   * @brief Optional: every held C64 key at once (8x8 matrix).
+   *
+   * Drivers that know all held keys fill rows (bit c of rows[r] = key at
+   * row r / column c pressed, active high, see KeyMatrix.h) and return true.
+   * The default returns false: the emulator then uses getKBCodeDC00/DC01 and
+   * getShiftctrlcode() as before.
+   */
+  virtual bool getKeyMatrix(uint8_t rows[8]) {
+    (void)rows;
+    return false;
+  }
+
+  /**
    * @brief Retrieves the current joystick emulation value.
    *
    * @return 8-bit value encoding joystick directions and fire button.
