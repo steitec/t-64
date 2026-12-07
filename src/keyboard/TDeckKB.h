@@ -19,6 +19,7 @@
 
 #include "../Config.h"
 #ifdef USE_TDECK_KEYBOARD
+#include "../tdeck/logic/EventKeyboard.h"
 #include "../tdeck/logic/KeyLatch.h"
 #include "../tdeck/logic/KeyMap.h"
 #include <freertos/FreeRTOS.h>
@@ -27,9 +28,12 @@
 #include <cstdint>
 #include <functional>
 
-// Built-in T-Deck keyboard (ESP32-C3 with stock firmware on I2C 0x55).
-// The stock firmware sends one character per key press and no release event,
-// so each key is held for KEY_HOLD_SCANS keyboard scans (8 ms each).
+// Built-in T-Deck keyboard (ESP32-C3 on I2C 0x55).
+// Stock firmware: one character per key press and no release event, so each
+// key is held for KEY_HOLD_SCANS keyboard scans (8 ms each).
+// T-Keyboard firmware (https://github.com/steitec/t-keyboard), detected at
+// start: event mode, every key is held as long as it is held on the T-Deck and
+// the C64 gets the full matrix (getKeyMatrix), see EventKeyboard.
 class TDeckKB : public KeyboardDriver {
 public:
   static constexpr uint8_t KEY_HOLD_SCANS = 6;
@@ -41,6 +45,8 @@ public:
   uint8_t getKBCodeDC01() override { return dc01.load(); }
   uint8_t getKBCodeDC00() override { return dc00.load(); }
   uint8_t getShiftctrlcode() override { return shiftctrl.load(); }
+  bool getKeyMatrix(uint8_t rows[8]) override; // only with the T-Keyboard firmware
+  bool eventMode() const { return events; }
 
   // press a key that the T-Deck keyboard cannot produce (used by the menu)
   void injectSpecialKey(SpecialKey k);
@@ -51,11 +57,17 @@ public:
   // a key as joystick fire: calls onFire instead of pressing the C64 key
   void setFireHandler(std::function<void()> onFire) { fireHandler = onFire; }
   void setFireKey(uint8_t key) { fireKey.store(key); } // see nextFireKey()
+  // T-Keyboard firmware: fire held while the fire key is held
+  void setFireHoldHandler(std::function<void(bool)> onHold) { fireHoldHandler = onHold; }
 
 private:
   static void pollTask(void *param);
   void press(const C64Key &key, uint8_t scans);
   void publish(); // latch -> dc00/dc01/shiftctrl (with mux held)
+  bool detectEventMode();
+  void pollEvents();
+  void writeCmd(uint8_t cmd, int arg = -1);
+  void toggleBacklight();
 
   std::atomic<uint8_t> dc00{0xff};
   std::atomic<uint8_t> dc01{0xff};
@@ -67,6 +79,13 @@ private:
   bool present = false;
   std::function<void()> fireHandler;
   std::atomic<uint8_t> fireKey{0};
+  // T-Keyboard event mode
+  bool events = false;     // set once in init()
+  EventKeyboard evkb;      // guarded by mux
+  std::atomic<uint32_t> matrixLo{0}, matrixHi{0}; // rows 0-3 / 4-7, see getKeyMatrix()
+  std::function<void(bool)> fireHoldHandler;
+  std::atomic<bool> fireHeld{false};
+  bool backlightOn = false; // the keyboard starts dark (pollTask only)
 };
 
 #endif

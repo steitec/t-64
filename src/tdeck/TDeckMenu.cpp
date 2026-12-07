@@ -58,6 +58,7 @@ void TDeckMenu::init(C64Sys *c, BoardDriver *b) {
   tb->setHoldMs(settings.holdMs);
   TrackballJoystick *joy = tb;
   kb->setFireHandler([joy]() { joy->keyFire(); });
+  kb->setFireHoldHandler([joy](bool down) { joy->keyFireHold(down); });
   kb->setFireKey(settings.fireKey);
 }
 
