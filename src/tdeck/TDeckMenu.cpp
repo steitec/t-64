@@ -13,6 +13,7 @@
 #include "CartStore.h"
 #include "TBootMode.h"
 #include "logic/GameAttach.h"
+#include "logic/IdleTimer.h"
 #include "logic/TextLogic.h"
 #include <Arduino.h>
 #include <TBootApi.h>
@@ -60,6 +61,7 @@ void TDeckMenu::init(C64Sys *c, BoardDriver *b) {
   kb->setFireHandler([joy]() { joy->keyFire(); });
   kb->setFireHoldHandler([joy](bool down) { joy->keyFireHold(down); });
   kb->setFireKey(settings.fireKey);
+  wokeAtMs = millis();
 }
 
 void TDeckMenu::loop() {
@@ -72,6 +74,7 @@ void TDeckMenu::loop() {
   if (tb->takeMenuRequest()) {
     runInGameMenu();
   }
+  sleepIfIdle(false);
   pollAutostart();
   Cartridge *cart = cpu->getCartridge();
   if (cart && saveTimer.due(cart->flashWriteCount(), millis())) {
@@ -93,6 +96,44 @@ void TDeckMenu::resume() {
   kb->releaseAll();
   tb->takeMenuRequest();
   cpu->cpuhalted = false;
+}
+
+bool TDeckMenu::sleepIfIdle(bool inMenu) {
+  uint32_t now = millis();
+  uint32_t last = latestActivity(now, kb->lastActivityMs(), tb->lastActivityMs(), wokeAtMs);
+  if (!sleepDue(now, last, settings.sleepMin)) {
+    return false;
+  }
+  PlatformManager::getInstance().log(LOG_INFO, TAG, "sleep");
+  if (!inMenu) {
+    halt();
+  }
+  cpu->vic.display->setSleep(true);
+  kb->setSleeping(true);
+  setCpuFrequencyMhz(80);
+  while (!tb->buttonDown()) {
+    vTaskDelay(pdMS_TO_TICKS(50));
+    PlatformManager::getInstance().feedWDT();
+  }
+  setCpuFrequencyMhz(240);
+  cpu->vic.display->setSleep(false);
+  kb->setSleeping(false);
+  while (tb->buttonDown()) { // the waking click does nothing else
+    vTaskDelay(pdMS_TO_TICKS(10));
+    PlatformManager::getInstance().feedWDT();
+  }
+  wokeAtMs = millis();
+  click.reset(tb->buttonDown());
+  int dy, dx;
+  nav(dy, dx);
+  kb->takeMenuChar();
+  tb->takeMenuRequest();
+  kb->releaseAll();
+  if (!inMenu) {
+    resume();
+  }
+  PlatformManager::getInstance().log(LOG_INFO, TAG, "wake");
+  return true;
 }
 
 void TDeckMenu::readGames() {
@@ -157,6 +198,9 @@ int TDeckMenu::pickGame() {
     }
     vTaskDelay(pdMS_TO_TICKS(20));
     PlatformManager::getInstance().feedWDT();
+    if (sleepIfIdle(true)) {
+      redraw = true;
+    }
     uint8_t ch = kb->takeMenuChar();
     if (cancelKey(ch)) {
       return -1;
@@ -295,6 +339,7 @@ bool TDeckMenu::chooseAndAttach(bool defaultPort2, bool fromStartup) {
     while (true) {
       vTaskDelay(pdMS_TO_TICKS(20));
       PlatformManager::getInstance().feedWDT();
+      sleepIfIdle(true); // the picture stays, no redraw needed
       uint8_t ch = kb->takeMenuChar();
       if (clicked() || ch == 0x0d || cancelKey(ch)) {
         break;
@@ -382,6 +427,9 @@ int TDeckMenu::pickSpecialKey() {
     }
     vTaskDelay(pdMS_TO_TICKS(20));
     PlatformManager::getInstance().feedWDT();
+    if (sleepIfIdle(true)) {
+      redraw = true;
+    }
     uint8_t ch = kb->takeMenuChar();
     if (cancelKey(ch)) {
       return -1;
@@ -410,6 +458,9 @@ void TDeckMenu::runInGameMenu() {
     }
     vTaskDelay(pdMS_TO_TICKS(20));
     PlatformManager::getInstance().feedWDT();
+    if (sleepIfIdle(true)) {
+      redraw = true;
+    }
     uint8_t ch = kb->takeMenuChar();
     if (cancelKey(ch) || tb->takeMenuRequest()) {
       break;

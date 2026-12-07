@@ -43,6 +43,10 @@ private:
   void changeFireKey(int dir);
   void halt();
   void resume();
+  // power save: after settings.sleepMin without input display, keyboard
+  // light off and CPU slow until a trackball click; true = it slept
+  // (the caller redraws). inMenu: the emulation is already halted.
+  bool sleepIfIdle(bool inMenu);
   void pollAutostart();
   void readGames();
   void nav(int &dy, int &dx); // trackball pulses since last call
@@ -67,6 +71,7 @@ private:
   uint32_t autostartSince = 0;
   ClickDetector click;
   int pickSel = 0;
+  uint32_t wokeAtMs = 0; // counts as activity, so it does not sleep again at once
 };
 #endif
 #endif // TDECK_TDECKMENU_H
