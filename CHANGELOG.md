@@ -4,6 +4,16 @@ Changes of t-64, the LilyGO T-Deck port of [T-HMI-C64](https://github.com/retroe
 tags `vMAJOR.MINOR.PATCH` with an app image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes
 the version from `git describe`, so builds between releases show e.g. `0.1.2-3-gabc1234`.
 
+## Unreleased
+
+- Support for the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard controller,
+  detected at start: keys are held as long as they are held, several keys at once reach the C64 (full keyboard
+  matrix), the fire key holds fire. Fast typing: a key pressed within 150 ms of the previous one replaces it.
+- Alt layer with the T-Keyboard firmware: Alt + W E R S D F Z X = F1–F8, Alt + Q = RUN/STOP, Alt + Backspace =
+  RESTORE, Alt + C / Alt + K = C= / CTRL for the next key, Alt + B = keyboard light.
+- With the stock keyboard firmware nothing changes.
+- Docs: Sym + key (not Alt) gives the printed digits and symbols.
+
 ## 0.2.1 – 2026-12-06
 
 - Menu item "Fire key" (off/Space/A): the chosen key fires as well (a short shot per press, the keyboard reports no

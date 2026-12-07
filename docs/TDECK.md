@@ -64,7 +64,7 @@ real 1541: games with their own fast loader or copy protection may hang. Cracked
 | Short click | fire |
 | Space or A | fire as well, if chosen as "Fire key" in the menu (a short shot of about 50 ms per press; hold fire with the click) |
 | Hold click 1 s | menu |
-| Keyboard | C64 keyboard (Alt + key gives the digits and symbols printed on the keys) |
+| Keyboard | C64 keyboard (Sym + key gives the digits and symbols printed on the keys) |
 
 Menu: continue, special keys (F1–F8, RUN/STOP, RESTORE, C=, CTRL, cursor keys, CLR/HOME, SHIFT+RUN/STOP),
 change disk, joystick port 1/2 (remembered per game), volume, trackball hold time (20–250 ms; lower = finer steps), fire key (off/Space/A, off by default), reset, power off (a click wakes
@@ -73,6 +73,25 @@ namespace).
 
 The stock keyboard firmware reports key presses only, no releases, so every key is held for about 50 ms. Games
 that need a key to be held down are best played with the joystick.
+
+With the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard controller, t-64 detects it
+at start and uses its event mode: every key is held exactly as long as you hold it, several keys at once reach
+the C64, and the fire key holds fire while it is held. Fast typing stays safe: a key pressed within 150 ms of the
+previous one replaces it (as on a real keyboard when you roll over), keys held longer stay down together. The Alt
+key then gives the C64 keys the T-Deck lacks:
+
+| Keys | C64 |
+|---|---|
+| Alt + W E R S D F Z X (printed 1–8) | F1–F8 |
+| Alt + Q | RUN/STOP (with Shift: Shift+RUN/STOP) |
+| Alt + Backspace | RESTORE |
+| Alt + C | C= for the next key (press again to cancel) |
+| Alt + K | CTRL for the next key (press again to cancel) |
+| Alt + B | keyboard light on/off |
+
+Implementation: `src/tdeck/logic/EventKeyboard.*` (events → C64 matrix, host-tested), `src/keyboard/TDeckKB.cpp`
+(detection with command `0x08`, event mode `0x07`), `KeyboardDriver::getKeyMatrix()` and `scanFullMatrix()` in
+`src/keyboard/KeyMatrix.h`.
 
 ## T-Deck specific files
 

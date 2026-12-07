@@ -37,7 +37,9 @@ and copy it to the SD card. Then install it in T-Boot (**SD** → file → slot)
 ### What works
 
 - Full C64 picture on the 320×240 display, SID sound through the speaker, volume setting
-- Built-in keyboard as the C64 keyboard. Alt + key gives the symbols printed on the keys.
+- Built-in keyboard as the C64 keyboard. Sym + key gives the digits and symbols printed on the keys.
+- With the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard: keys are held for real,
+  several keys at once, and Alt + key gives F1–F8, RUN/STOP, RESTORE, C= and CTRL (see [docs/TDECK.md](docs/TDECK.md)).
 - Trackball joystick in port 1 or 2 (remembered per game): roll = direction, click = fire
 - Game list with autostart for `.d64` files from the SD card. You can change disks while a game runs.
 - Cartridges (`.crt`): normal 8K/16K/Ultimax, Ocean, Magic Desk, EasyFlash. EasyFlash games save to `<name>.sav`.
@@ -50,8 +52,9 @@ and copy it to the SD card. Then install it in T-Boot (**SD** → file → slot)
 - The floppy is emulated at the file level, not as a real 1541. Games with their own fast loader or copy protection
   may hang. Cracked/"1-file" versions work best.
 - Disk images are read-only, so games cannot save.
-- The T-Deck keyboard reports only key presses, not releases, so each key is held for about 50 ms. Games that
-  need a key held down are better played with the joystick.
+- With the stock keyboard firmware the T-Deck keyboard reports only key presses, not releases, so each key is held
+  for about 50 ms. Games that need a key held down are better played with the joystick or with the
+  [T-Keyboard firmware](https://github.com/steitec/t-keyboard).
 - No BLE/web keyboard or WiFi features from the upstream project on the T-Deck.
 - Standalone mode (without T-Boot) is untested on hardware.
 
