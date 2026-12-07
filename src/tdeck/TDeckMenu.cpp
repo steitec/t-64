@@ -99,9 +99,10 @@ void TDeckMenu::resume() {
 }
 
 bool TDeckMenu::sleepIfIdle(bool inMenu) {
-  uint32_t now = millis();
-  uint32_t last = latestActivity(now, kb->lastActivityMs(), tb->lastActivityMs(), wokeAtMs);
-  if (!sleepDue(now, last, settings.sleepMin)) {
+  uint32_t kbAt = kb->lastActivityMs(), tbAt = tb->lastActivityMs();
+  uint32_t now = millis(); // after the timestamps: none is newer than now
+  bool busy = tb->buttonDown() || kb->anyHeld() || autostart != Autostart::Idle;
+  if (!shouldSleep(now, latestActivity(now, kbAt, tbAt, wokeAtMs), settings.sleepMin, busy)) {
     return false;
   }
   PlatformManager::getInstance().log(LOG_INFO, TAG, "sleep");
@@ -122,6 +123,8 @@ bool TDeckMenu::sleepIfIdle(bool inMenu) {
     vTaskDelay(pdMS_TO_TICKS(10));
     PlatformManager::getInstance().feedWDT();
   }
+  // release bounce and the trackball task's 20 ms debounce: no late fire/click
+  vTaskDelay(pdMS_TO_TICKS(30));
   wokeAtMs = millis();
   click.reset(tb->buttonDown());
   int dy, dx;

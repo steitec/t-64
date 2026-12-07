@@ -49,6 +49,10 @@ public:
   bool eventMode() const { return events; }
   // millis() of the last key press or release (power save)
   uint32_t lastActivityMs() const { return lastActivity.load(); }
+  // a key or the fire key is held right now (T-Keyboard firmware)
+  bool anyHeld() const {
+    return matrixLo.load() != 0 || matrixHi.load() != 0 || fireHeld.load();
+  }
 
   // press a key that the T-Deck keyboard cannot produce (used by the menu)
   void injectSpecialKey(SpecialKey k);
