@@ -8,7 +8,7 @@
 
 enum class MenuItem : uint8_t {
   Continue, SpecialKeys, ChangeDisk, JoyPort, Volume, TrackballHold,
-  FireKey, Reset, PowerOff, BackToTBoot
+  FireKey, SleepAfter, Reset, PowerOff, BackToTBoot
 };
 
 std::vector<MenuItem> menuItems(bool underTBoot);
@@ -26,5 +26,9 @@ uint8_t togglePort(uint8_t port); // 1 <-> 2
 uint8_t nextFireKey(uint8_t key, int dir); // off -> Space -> A -> off
 bool isFireKey(uint8_t ch, uint8_t key);   // A matches a and A
 const char *fireKeyLabel(uint8_t key);
+
+// minutes without input until the T-Deck sleeps: 0 = off, 1, 5, 10
+uint8_t nextSleepMinutes(uint8_t m, int dir); // off -> 1 -> 5 -> 10 -> off
+const char *sleepLabel(uint8_t m);
 
 #endif // TDECK_MENUMODEL_H

@@ -80,6 +80,32 @@ void test_fire_key_labels() {
   TEST_ASSERT_EQUAL_STRING("A", fireKeyLabel('a'));
 }
 
+void test_sleep_after_in_menu() {
+  auto m = menuItems(false);
+  for (size_t i = 0; i + 1 < m.size(); i++) {
+    if (m[i] == MenuItem::FireKey) {
+      TEST_ASSERT_TRUE(m[i + 1] == MenuItem::SleepAfter);
+      return;
+    }
+  }
+  TEST_FAIL_MESSAGE("FireKey not found");
+}
+void test_sleep_minutes_cycle() {
+  TEST_ASSERT_EQUAL_UINT8(1, nextSleepMinutes(0, 1));
+  TEST_ASSERT_EQUAL_UINT8(5, nextSleepMinutes(1, 1));
+  TEST_ASSERT_EQUAL_UINT8(10, nextSleepMinutes(5, 1));
+  TEST_ASSERT_EQUAL_UINT8(0, nextSleepMinutes(10, 1));
+  TEST_ASSERT_EQUAL_UINT8(10, nextSleepMinutes(0, -1));
+  TEST_ASSERT_EQUAL_UINT8(0, nextSleepMinutes(1, -1));
+  TEST_ASSERT_EQUAL_UINT8(1, nextSleepMinutes(7, 1)); // unknown: restart at off
+}
+void test_sleep_labels() {
+  TEST_ASSERT_EQUAL_STRING("off", sleepLabel(0));
+  TEST_ASSERT_EQUAL_STRING("1 min", sleepLabel(1));
+  TEST_ASSERT_EQUAL_STRING("5 min", sleepLabel(5));
+  TEST_ASSERT_EQUAL_STRING("10 min", sleepLabel(10));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_tboot_item_only_under_tboot);
@@ -93,5 +119,8 @@ int main() {
   RUN_TEST(test_fire_key_unknown_value_restarts_at_off);
   RUN_TEST(test_fire_key_matches_case_insensitive);
   RUN_TEST(test_fire_key_labels);
+  RUN_TEST(test_sleep_after_in_menu);
+  RUN_TEST(test_sleep_minutes_cycle);
+  RUN_TEST(test_sleep_labels);
   return UNITY_END();
 }

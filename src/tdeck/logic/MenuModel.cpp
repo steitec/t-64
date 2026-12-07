@@ -6,7 +6,8 @@ std::vector<MenuItem> menuItems(bool underTBoot) {
   std::vector<MenuItem> m = {MenuItem::Continue,  MenuItem::SpecialKeys,
                              MenuItem::ChangeDisk, MenuItem::JoyPort,
                              MenuItem::Volume,     MenuItem::TrackballHold,
-                             MenuItem::FireKey,    MenuItem::Reset,      MenuItem::PowerOff};
+                             MenuItem::FireKey,    MenuItem::SleepAfter, MenuItem::Reset,
+                             MenuItem::PowerOff};
   if (underTBoot) {
     m.push_back(MenuItem::BackToTBoot);
   }
@@ -72,5 +73,28 @@ const char *fireKeyLabel(uint8_t key) {
   case ' ': return "Space";
   case 'a': return "A";
   default: return "off";
+  }
+}
+
+uint8_t nextSleepMinutes(uint8_t m, int dir) {
+  static const uint8_t steps[] = {0, 1, 5, 10};
+  const int n = sizeof(steps);
+  int i = 0;
+  while (i < n && steps[i] != m) {
+    i++;
+  }
+  if (i == n) {
+    i = 0; // unknown value: start at off
+  }
+  return steps[(i + (dir < 0 ? n - 1 : 1)) % n];
+}
+
+const char *sleepLabel(uint8_t m) {
+  switch (m) {
+  case 0: return "off";
+  case 1: return "1 min";
+  case 5: return "5 min";
+  case 10: return "10 min";
+  default: return "?";
   }
 }
