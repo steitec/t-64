@@ -13,6 +13,8 @@ the version from `git describe`, so builds between releases show e.g. `0.1.2-3-g
   RESTORE, Alt + C / Alt + K = C= / CTRL for the next key, Alt + B = keyboard light.
 - With the stock keyboard firmware nothing changes.
 - Docs: Sym + key (not Alt) gives the printed digits and symbols.
+- Fix: "Power off" restarted the T-Deck at once instead of staying off; the trackball click pin had no pull-up
+  in deep sleep. A click wakes it again as before.
 
 ## 0.2.1 – 2026-12-06
 

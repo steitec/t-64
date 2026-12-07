@@ -21,6 +21,7 @@
 #ifdef BOARD_T_DECK
 #include "BoardDriver.h"
 #include "CalibrateBattery.h"
+#include <driver/rtc_io.h>
 #include <esp_sleep.h>
 #include <driver/gpio.h>
 #include <esp32-hal-cpu.h>
@@ -30,6 +31,8 @@
 class T_Deck : public BoardDriver, CalibrateBattery {
 public:
   void init() override {
+    // after a wake from deep sleep the click pin is still an RTC pin
+    rtc_gpio_deinit(Config::WAKEUP_PIN);
     setCpuFrequencyMhz(240);
     // power for keyboard and other peripherals
     gpio_reset_pin((gpio_num_t)Config::PWR_ON);
@@ -68,6 +71,10 @@ public:
       vTaskDelay(pdMS_TO_TICKS(10)); // wait until the click is released
     }
     vTaskDelay(pdMS_TO_TICKS(100));
+    // in deep sleep only the RTC pull-up holds the pin high; without it the
+    // pin drops and the T-Deck wakes (restarts) at once
+    rtc_gpio_pullup_en(Config::WAKEUP_PIN);
+    rtc_gpio_pulldown_dis(Config::WAKEUP_PIN);
     esp_sleep_enable_ext0_wakeup(Config::WAKEUP_PIN, 0);
     esp_deep_sleep_start();
   }
