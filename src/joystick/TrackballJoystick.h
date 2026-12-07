@@ -37,6 +37,8 @@ public:
   // raw pulses since the last call (for menu navigation); also clears them
   void takePulses(int &up, int &down, int &left, int &right);
   bool buttonDown() const;
+  // millis() of the last movement or button change (power save)
+  uint32_t lastActivityMs() const { return lastActivity.load(); }
   // short fire from a keyboard key (any task)
   void keyFire() { keyFirePending.store(true); }
   // fire held while a key is held (T-Keyboard firmware, any task)
@@ -51,6 +53,7 @@ private:
   std::atomic<bool> keyFireDown{false};
   std::atomic<uint32_t> holdMs{120};
   std::atomic<int> navPulses[4];
+  std::atomic<uint32_t> lastActivity{0};
 };
 
 #endif

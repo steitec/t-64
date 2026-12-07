@@ -32,6 +32,7 @@ void TrackballJoystick::init() {
   for (auto &p : navPulses) {
     p.store(0);
   }
+  lastActivity.store(millis());
   pinMode(Config::TB_PRESS, INPUT_PULLUP);
   pinMode(Config::TB_UP, INPUT_PULLUP);
   pinMode(Config::TB_DOWN, INPUT_PULLUP);
@@ -67,12 +68,14 @@ void TrackballJoystick::pollTask(void *param) {
       if (n > 0) {
         self->logic.pulse((TbDir)i, now);
         self->navPulses[i] += n;
+        self->lastActivity.store(now);
       }
     }
     bool down = self->buttonDown();
     if (down != lastDown && (int32_t)(now - debounceUntil) >= 0) {
       lastDown = down;
       debounceUntil = now + 20;
+      self->lastActivity.store(now);
       self->logic.button(down, now);
     }
     if (self->keyFirePending.exchange(false)) {

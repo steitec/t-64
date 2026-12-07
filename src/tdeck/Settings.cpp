@@ -18,6 +18,7 @@ Settings loadSettings() {
     s.volume = p.getUChar("vol", s.volume);
     s.holdMs = p.getUShort("hold", s.holdMs);
     s.fireKey = p.getUChar("firekey", s.fireKey);
+    s.sleepMin = p.getUChar("sleep", s.sleepMin);
     p.end();
   }
   return s;
@@ -29,6 +30,7 @@ void saveSettings(const Settings &s) {
     p.putUChar("vol", s.volume);
     p.putUShort("hold", s.holdMs);
     p.putUChar("firekey", s.fireKey);
+    p.putUChar("sleep", s.sleepMin);
     p.end();
   }
 }

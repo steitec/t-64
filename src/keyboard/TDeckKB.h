@@ -47,6 +47,8 @@ public:
   uint8_t getShiftctrlcode() override { return shiftctrl.load(); }
   bool getKeyMatrix(uint8_t rows[8]) override; // only with the T-Keyboard firmware
   bool eventMode() const { return events; }
+  // millis() of the last key press or release (power save)
+  uint32_t lastActivityMs() const { return lastActivity.load(); }
 
   // press a key that the T-Deck keyboard cannot produce (used by the menu)
   void injectSpecialKey(SpecialKey k);
@@ -76,6 +78,7 @@ private:
   portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
   std::atomic<uint16_t> pending{0}; // 0x100 | char, filled by pollTask
   std::atomic<uint8_t> menuChar{0};
+  std::atomic<uint32_t> lastActivity{0};
   bool present = false;
   std::function<void()> fireHandler;
   std::atomic<uint8_t> fireKey{0};

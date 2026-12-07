@@ -28,6 +28,7 @@
 static const char *TAG = "TDeckKB";
 
 void TDeckKB::init() {
+  lastActivity.store(millis());
   Wire.begin(Config::I2C_SDA, Config::I2C_SCL);
   // the keyboard controller needs a moment after power-on
   for (int i = 0; i < 10 && !present; i++) {
@@ -87,6 +88,7 @@ void TDeckKB::pollEvents() {
   if (ev <= 0) {
     return;
   }
+  lastActivity.store(millis());
   portENTER_CRITICAL(&mux);
   evkb.setFireKey(fireKey.load());
   EventActions a = evkb.onEvent((uint8_t)ev, (uint32_t)(esp_timer_get_time() / 1000));
@@ -123,6 +125,7 @@ void TDeckKB::pollTask(void *param) {
     if (Wire.requestFrom((uint8_t)Config::KB_ADDR, (uint8_t)1) == 1) {
       int ch = Wire.read();
       if (ch > 0) {
+        self->lastActivity.store(millis());
         self->pending.store(0x100 | (uint8_t)ch);
         self->menuChar.store((uint8_t)ch);
       }

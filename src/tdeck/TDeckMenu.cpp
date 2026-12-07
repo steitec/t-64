@@ -322,6 +322,10 @@ std::string TDeckMenu::itemText(MenuItem m) {
     snprintf(buf, sizeof(buf), "Fire key:        < %s >",
              fireKeyLabel(settings.fireKey));
     return buf;
+  case MenuItem::SleepAfter:
+    snprintf(buf, sizeof(buf), "Sleep after:     < %s >",
+             sleepLabel(settings.sleepMin));
+    return buf;
   case MenuItem::Reset: return "Reset (restart the C64)";
   case MenuItem::PowerOff: return "Power off";
   case MenuItem::BackToTBoot: return "Back to T-Boot";
@@ -436,6 +440,9 @@ void TDeckMenu::runInGameMenu() {
       } else if (cur == MenuItem::FireKey) {
         changeFireKey(dir);
         settingsChanged = true;
+      } else if (cur == MenuItem::SleepAfter) {
+        settings.sleepMin = nextSleepMinutes(settings.sleepMin, dir);
+        settingsChanged = true;
       }
       redraw = true;
     }
@@ -462,6 +469,10 @@ void TDeckMenu::runInGameMenu() {
       break;
     case MenuItem::FireKey:
       changeFireKey(1);
+      settingsChanged = true;
+      break;
+    case MenuItem::SleepAfter:
+      settings.sleepMin = nextSleepMinutes(settings.sleepMin, 1);
       settingsChanged = true;
       break;
     case MenuItem::Reset: {
