@@ -38,6 +38,9 @@ public:
   void init() override;
   void drawFrame(uint8_t frameColor) override;
   void drawBitmap(const uint8_t *bitmap) override;
+#ifdef BOARD_T_DECK
+  void setSleep(bool asleep) override;
+#endif
 };
 #endif
 

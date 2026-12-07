@@ -142,6 +142,12 @@ public:
    */
   virtual void reconfigureSPI() {}
 
+  /**
+   * @brief Puts the display to sleep (backlight and controller off) or wakes
+   * it; the picture is kept. Default: nothing.
+   */
+  virtual void setSleep(bool asleep) {}
+
   virtual ~DisplayDriver() {}
 };
 

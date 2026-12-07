@@ -61,6 +61,9 @@ public:
   void setFireKey(uint8_t key) { fireKey.store(key); } // see nextFireKey()
   // T-Keyboard firmware: fire held while the fire key is held
   void setFireHoldHandler(std::function<void(bool)> onHold) { fireHoldHandler = onHold; }
+  // power save: keyboard light off while asleep, back on after if it was on
+  // (T-Keyboard firmware only; applied by pollTask)
+  void setSleeping(bool asleep) { sleepRequest.store(asleep); }
 
 private:
   static void pollTask(void *param);
@@ -89,6 +92,9 @@ private:
   std::function<void(bool)> fireHoldHandler;
   std::atomic<bool> fireHeld{false};
   bool backlightOn = false; // the keyboard starts dark (pollTask only)
+  bool lightAsleep = false; // sleep applied to the light (pollTask only)
+  std::atomic<bool> sleepRequest{false};
+  void applySleepRequest();
 };
 
 #endif

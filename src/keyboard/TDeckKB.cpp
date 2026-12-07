@@ -77,7 +77,20 @@ bool TDeckKB::detectEventMode() {
 
 void TDeckKB::toggleBacklight() {
   backlightOn = !backlightOn;
-  writeCmd(0x01, backlightOn ? 127 : 0);
+  if (!lightAsleep) {
+    writeCmd(0x01, backlightOn ? 127 : 0);
+  }
+}
+
+void TDeckKB::applySleepRequest() {
+  bool asleep = sleepRequest.load();
+  if (asleep == lightAsleep) {
+    return;
+  }
+  lightAsleep = asleep;
+  if (backlightOn) {
+    writeCmd(0x01, asleep ? 0 : 127);
+  }
 }
 
 void TDeckKB::pollEvents() {
@@ -117,6 +130,7 @@ void TDeckKB::pollTask(void *param) {
   TDeckKB *self = static_cast<TDeckKB *>(param);
   if (self->events) {
     while (true) {
+      self->applySleepRequest();
       self->pollEvents();
       vTaskDelay(pdMS_TO_TICKS(5));
     }

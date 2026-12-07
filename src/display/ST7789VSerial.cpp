@@ -76,4 +76,19 @@ void ST7789VSerial::drawBitmap(const uint8_t *bitmap) {
   }
 }
 
+#ifdef BOARD_T_DECK
+// ST7789: SLPIN 0x10 / SLPOUT 0x11 (needs 120 ms before further commands)
+void ST7789VSerial::setSleep(bool asleep) {
+  if (asleep) {
+    Set_Backlight(0);
+    LCD_WriteCommand(0x10);
+    delay(5);
+  } else {
+    LCD_WriteCommand(0x11);
+    delay(120);
+    Set_Backlight(100);
+  }
+}
+#endif
+
 #endif
