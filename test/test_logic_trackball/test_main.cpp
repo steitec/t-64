@@ -155,6 +155,32 @@ void test_key_fire_after_wrap() {
   TEST_ASSERT_FALSE(active(t.joyBits(0x10 + TrackballLogic::KEY_FIRE_MS), FIRE));
 }
 
+// T-Keyboard firmware: fire held exactly as long as the key
+void test_key_fire_hold_down_up() {
+  TrackballLogic t;
+  t.keyFireHold(true);
+  TEST_ASSERT_TRUE(active(t.joyBits(0), FIRE));
+  TEST_ASSERT_TRUE(active(t.joyBits(500), FIRE));
+  TEST_ASSERT_TRUE(active(t.joyBits(5000), FIRE));
+  t.keyFireHold(false);
+  TEST_ASSERT_FALSE(active(t.joyBits(5001), FIRE));
+}
+void test_key_fire_hold_does_not_open_menu() {
+  TrackballLogic t;
+  t.keyFireHold(true);
+  t.joyBits(0);
+  t.joyBits(3000);
+  TEST_ASSERT_FALSE(t.takeMenuRequest());
+}
+void test_key_fire_pulse_unchanged() {
+  TrackballLogic t;
+  t.keyFireHold(true);
+  t.keyFireHold(false);
+  t.keyFire(100);
+  TEST_ASSERT_TRUE(active(t.joyBits(100 + TrackballLogic::KEY_FIRE_MS), FIRE));
+  TEST_ASSERT_FALSE(active(t.joyBits(101 + TrackballLogic::KEY_FIRE_MS), FIRE));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_idle_is_ff);
@@ -179,5 +205,8 @@ int main() {
   RUN_TEST(test_key_fire_does_not_open_menu);
   RUN_TEST(test_key_fire_repeat_extends);
   RUN_TEST(test_key_fire_after_wrap);
+  RUN_TEST(test_key_fire_hold_down_up);
+  RUN_TEST(test_key_fire_hold_does_not_open_menu);
+  RUN_TEST(test_key_fire_pulse_unchanged);
   return UNITY_END();
 }

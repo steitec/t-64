@@ -23,6 +23,8 @@ public:
   void pulse(TbDir d, uint32_t nowMs);
   void button(bool pressed, uint32_t nowMs);
   void keyFire(uint32_t nowMs);
+  // fire from a key of the T-Keyboard firmware, which reports the release: held while down
+  void keyFireHold(bool down) { keyFireHeld = down; }
   // C64 layout, active low: bit0 up, 1 down, 2 left, 3 right, 4 fire
   uint8_t joyBits(uint32_t nowMs) const;
   bool takeMenuRequest(); // true exactly once per long click
@@ -40,6 +42,7 @@ private:
   bool pressed = false;
   uint32_t pressTime = 0;
   bool keyFireActive = false;
+  bool keyFireHeld = false;
   uint32_t keyFireTime = 0;
   mutable bool menuFired = false;
   mutable bool menuRequest = false;

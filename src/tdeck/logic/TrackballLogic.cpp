@@ -40,7 +40,7 @@ uint8_t TrackballLogic::joyBits(uint32_t nowMs) const {
       bits &= (uint8_t) ~(1 << i);
     }
   }
-  if (keyFireActive && (uint32_t)(nowMs - keyFireTime) <= KEY_FIRE_MS) {
+  if (keyFireHeld || (keyFireActive && (uint32_t)(nowMs - keyFireTime) <= KEY_FIRE_MS)) {
     bits &= (uint8_t) ~(1 << 4);
   }
   if (pressed && !menuFired) {

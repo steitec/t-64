@@ -39,6 +39,8 @@ public:
   bool buttonDown() const;
   // short fire from a keyboard key (any task)
   void keyFire() { keyFirePending.store(true); }
+  // fire held while a key is held (T-Keyboard firmware, any task)
+  void keyFireHold(bool down) { keyFireDown.store(down); }
 
 private:
   static void pollTask(void *param);
@@ -46,6 +48,7 @@ private:
   std::atomic<uint8_t> joyValue{0xff};
   std::atomic<bool> menuRequest{false};
   std::atomic<bool> keyFirePending{false};
+  std::atomic<bool> keyFireDown{false};
   std::atomic<uint32_t> holdMs{120};
   std::atomic<int> navPulses[4];
 };

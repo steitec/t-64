@@ -78,6 +78,7 @@ void TrackballJoystick::pollTask(void *param) {
     if (self->keyFirePending.exchange(false)) {
       self->logic.keyFire(now);
     }
+    self->logic.keyFireHold(self->keyFireDown.load());
     self->joyValue.store(self->logic.joyBits(now));
     if (self->logic.takeMenuRequest()) {
       self->menuRequest.store(true);
