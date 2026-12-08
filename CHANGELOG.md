@@ -4,7 +4,7 @@ Changes of t-64, the LilyGO T-Deck port of [T-HMI-C64](https://github.com/retroe
 tags `vMAJOR.MINOR.PATCH` with an app image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes
 the version from `git describe`, so builds between releases show e.g. `0.1.2-3-gabc1234`.
 
-## Unreleased
+## 0.3.0 – 2026-12-08
 
 - Tape images (`.t64`) in `/c64/`: marked `[t64]` in the game list; choosing one restarts the C64, loads the first
   program of the tape and starts it with `RUN`. Wrong end addresses written by some converters are corrected
@@ -22,6 +22,8 @@ the version from `git describe`, so builds between releases show e.g. `0.1.2-3-g
   or a game is still being started.
 - Fix: "Power off" restarted the T-Deck at once instead of staying off; the trackball click pin had no pull-up
   in deep sleep. A click wakes it again as before.
+- Fix: `scripts/t64_upload.py ls` crashed when the USB link dropped a few bytes of a line; such lines are skipped
+  now.
 
 ## 0.2.1 – 2026-12-06
 
