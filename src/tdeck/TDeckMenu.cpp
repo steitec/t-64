@@ -181,8 +181,8 @@ int TDeckMenu::pickGame() {
       header(screen, head);
       if (games.empty()) {
         screen.text(1, 3, "No games found.", COL_FG, COL_BG);
-        screen.text(1, 5, "Put .d64/.crt files into the folder", COL_FG, COL_BG);
-        screen.text(1, 6, "/c64/ on the SD card.", COL_FG, COL_BG);
+        screen.text(1, 5, "Put .d64/.crt/.t64 files into the", COL_FG, COL_BG);
+        screen.text(1, 6, "folder /c64/ on the SD card.", COL_FG, COL_BG);
         screen.text(1, 8, "(scripts/t64_upload.py over USB)", COL_FG,
                     COL_BG);
       }
@@ -266,14 +266,20 @@ void TDeckMenu::saveCartIfPending() {
 bool TDeckMenu::attachGame(const D64Entry &e, bool defaultPort2,
                            bool fromStartup) {
   Cartridge *inserted = cpu->getCartridge();
-  AttachPlan plan = planAttach(inserted != nullptr, e.cart, fromStartup);
+  AttachPlan plan = planAttach(inserted != nullptr, e.cart, fromStartup, e.tape);
   if (plan.saveFirst) {
     saveCartIfPending(); // the same cartridge may be loaded again below
   }
   LoadedCart loaded;
+  T64Prg prg;
   attachError.clear();
   if (e.cart && !loadCart(e.file, loaded, attachError)) {
     PlatformManager::getInstance().log(LOG_INFO, TAG, "cartridge %s: %s",
+                                       e.file.c_str(), attachError.c_str());
+    return false;
+  }
+  if (e.tape && !loadTape(e.file, prg, attachError)) {
+    PlatformManager::getInstance().log(LOG_INFO, TAG, "tape %s: %s",
                                        e.file.c_str(), attachError.c_str());
     return false;
   }
@@ -291,7 +297,9 @@ bool TDeckMenu::attachGame(const D64Entry &e, bool defaultPort2,
     cpu->coldReset(); // before attaching a disk: it drops the disk
   }
   bool ok = true;
-  if (!e.cart) {
+  if (e.tape) {
+    tapePrg = std::move(prg);
+  } else if (!e.cart) {
     ok = d64NameLoadable(e.file) && cpu->floppy.attach(gameFileName(e));
     if (!ok) {
       attachError = "File damaged or not a D64?";
@@ -307,6 +315,9 @@ bool TDeckMenu::attachGame(const D64Entry &e, bool defaultPort2,
       cpu->joystickmode = port;
     } else if (defaultPort2) {
       cpu->joystickmode = 2;
+    }
+    if (!e.tape) {
+      tapePrg = T64Prg(); // a pending tape program is not started any more
     }
     if (plan.autostart) {
       autostart = Autostart::WaitReady;
@@ -328,12 +339,16 @@ bool TDeckMenu::chooseAndAttach(bool defaultPort2, bool fromStartup) {
     }
     // Floppy::attach drops the old disk first: put it back (a cartridge
     // stays inserted when loading another one fails)
-    if (!previous.file.empty() && !previous.cart && !cpu->getCartridge()) {
+    if (!previous.file.empty() && !previous.cart && !previous.tape &&
+        !cpu->getCartridge()) {
       attachGame(previous, false, false);
     }
     screen.clear(COL_BG);
     header(screen, "");
-    screen.text(1, 3, games[idx].cart ? "Cannot load module:" : "Cannot load disk:",
+    screen.text(1, 3,
+                games[idx].cart   ? "Cannot load module:"
+                : games[idx].tape ? "Cannot load tape:"
+                                  : "Cannot load disk:",
                 COL_FG, COL_BG);
     screen.text(1, 5, games[idx].display.c_str(), COL_HI, COL_BG);
     screen.text(1, 7, attachError.substr(0, 38).c_str(), COL_FG, COL_BG);
@@ -565,6 +580,29 @@ void TDeckMenu::runInGameMenu() {
   }
 }
 
+void TDeckMenu::injectTapePrg() {
+  uint8_t *ram = cpu->getRam();
+  bool wasHalted = cpu->cpuhalted;
+  if (!wasHalted) {
+    cpu->cpuhalted = true;
+    vTaskDelay(pdMS_TO_TICKS(30)); // let the CPU task reach its halt check
+  }
+  uint16_t start = tapePrg.loadAddr;
+  memcpy(ram + start, tapePrg.data.data(), tapePrg.data.size());
+  uint16_t end = (uint16_t)(start + tapePrg.data.size());
+  // what LOAD leaves behind: end address in $AE/$AF, VARTAB = end
+  ram[0xae] = end & 0xff;
+  ram[0xaf] = end >> 8;
+  ram[0x2d] = end & 0xff;
+  ram[0x2e] = end >> 8;
+  if (!wasHalted) {
+    cpu->cpuhalted = false;
+  }
+  PlatformManager::getInstance().log(LOG_INFO, TAG, "tape: $%04x-$%04x", start,
+                                     end);
+  tapePrg = T64Prg(); // free the copy
+}
+
 void TDeckMenu::pollAutostart() {
   if (autostart == Autostart::Idle) {
     return;
@@ -577,7 +615,14 @@ void TDeckMenu::pollAutostart() {
   const uint8_t *scr = ram + SCREEN_RAM;
   if (autostart == Autostart::WaitReady) {
     int row = findReadyRow(scr, 0);
-    if (row >= 0 && ram[KEYBUF_LEN] == 0) {
+    if (row >= 0 && ram[KEYBUF_LEN] == 0 && currentEntry.tape) {
+      injectTapePrg();
+      static const uint8_t run[4] = {'R', 'U', 'N', 13};
+      memcpy(ram + KEYBUF, run, 4);
+      ram[KEYBUF_LEN] = 4;
+      autostart = Autostart::Idle;
+      PlatformManager::getInstance().log(LOG_INFO, TAG, "autostart tape: RUN");
+    } else if (row >= 0 && ram[KEYBUF_LEN] == 0) {
       memcpy(ram + KEYBUF, autostartLoadKeys(), AUTOSTART_LOAD_KEYS_LEN);
       ram[KEYBUF_LEN] = AUTOSTART_LOAD_KEYS_LEN;
       readyRow = row;

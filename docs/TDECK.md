@@ -29,8 +29,9 @@ table (`partitions_standalone.csv`) and the app.
 
 ## Games on the SD card
 
-Games are `.d64` disks or `.crt` cartridges in the folder `/c64/` on the SD card. Cartridges are marked `[crt]` in
-the game list; choosing one restarts the C64 with the cartridge inserted. Without a card reader they can be copied
+Games are `.d64` disks, `.crt` cartridges or `.t64` tape images in the folder `/c64/` on the SD card. Cartridges
+are marked `[crt]` in the game list; choosing one restarts the C64 with the cartridge inserted. Tape images are
+marked `[t64]`; choosing one restarts the C64, copies the first program of the tape into memory and types `RUN`. Without a card reader they can be copied
 over USB while t-64 is running:
 
 ```bash
@@ -52,7 +53,8 @@ the cartridge flash (e.g. Maniac Mansion) write the changed flash to `<name>.sav
 after saving; the `.crt` itself is never changed. To start such a cartridge fresh, delete the `.sav`
 (`t64_upload.py rm name.sav`).
 
-Disks only as `.d64` (no `.g64`, `.tap`, `.d81`). The floppy is emulated at the file level, not as a
+Disks only as `.d64` (no `.g64`, `.d81`), tapes only as `.t64` (no `.tap`). A `.t64` with several programs only
+starts the first one; games that load more parts from tape do not work. The floppy is emulated at the file level, not as a
 real 1541: games with their own fast loader or copy protection may hang. Cracked/"1-file" versions work best.
 
 ## Controls

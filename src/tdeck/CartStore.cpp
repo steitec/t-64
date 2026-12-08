@@ -1,4 +1,4 @@
-// t-64: loads .crt cartridges and their .sav from the SD card (GPL-3.0)
+// t-64: loads .crt cartridges, their .sav and .t64 tapes from the SD card (GPL-3.0)
 #include "../Config.h"
 #ifdef BOARD_T_DECK
 #include "CartStore.h"
@@ -92,6 +92,20 @@ bool loadCart(const std::string &file, LoadedCart &out, std::string &err) {
     return loadCartUnchecked(file, out, err);
   } catch (const std::bad_alloc &) {
     out.cart.reset();
+    err = "not enough memory";
+    return false;
+  }
+}
+
+bool loadTape(const std::string &file, T64Prg &out, std::string &err) {
+  try {
+    std::vector<uint8_t> t64;
+    if (!readFile(path(file + ".t64"), t64)) {
+      err = "cannot read the file (or > 1 MB)";
+      return false;
+    }
+    return parseT64(t64.data(), t64.size(), out, err);
+  } catch (const std::bad_alloc &) {
     err = "not enough memory";
     return false;
   }

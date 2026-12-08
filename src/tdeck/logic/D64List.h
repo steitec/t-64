@@ -6,16 +6,18 @@
 #include <vector>
 
 struct D64Entry {
-  std::string file;    // name without ".d64"/".crt", as ExtCmd::ATTACHD64 expects
+  std::string file;    // name without ".d64"/".crt"/".t64", as ExtCmd::ATTACHD64 expects
   std::string display; // for the list: '_' -> ' ', at most 38 characters
   bool cart = false;   // .crt cartridge instead of a .d64 disk
+  bool tape = false;   // .t64 tape image (its first program is started)
 };
 
-// file name on the card: file + ".crt" or ".d64"
+// file name on the card: file + ".crt", ".t64" or ".d64"
 std::string gameFileName(const D64Entry &e);
 
-// keeps loadable *.d64 and *.crt (case-insensitive), skips dot files, sorts
-// case-insensitive (same name: .d64 first); cartridges end in " [crt]";
+// keeps loadable *.d64, *.crt and *.t64 (case-insensitive), skips dot files,
+// sorts case-insensitive (same name: .d64, .crt, .t64); cartridges end in
+// " [crt]", tapes in " [t64]";
 // returns at most maxEntries entries
 std::vector<D64Entry> buildD64List(const std::vector<std::string> &names,
                                    size_t maxEntries = 512);

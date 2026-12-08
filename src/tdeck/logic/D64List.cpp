@@ -15,17 +15,18 @@ std::string lower(std::string s) {
   return s;
 }
 
-constexpr const char *CART_MARK = " [crt]";
-
-std::string displayName(const std::string &file, bool cart) {
+// mark: "" for disks, " [crt]" or " [t64]"
+std::string displayName(const std::string &file, const char *mark) {
   std::string d = file;
   std::replace(d.begin(), d.end(), '_', ' ');
-  const size_t max = cart ? DISPLAY_MAX - strlen(CART_MARK) : DISPLAY_MAX;
+  const size_t max = DISPLAY_MAX - strlen(mark);
   if (d.size() > max) {
     d = d.substr(0, max - 1) + ">"; // C64 font has no "~"
   }
-  return cart ? d + CART_MARK : d;
+  return d + mark;
 }
+
+int kindRank(const D64Entry &e) { return e.cart ? 1 : e.tape ? 2 : 0; }
 } // namespace
 
 std::vector<D64Entry> buildD64List(const std::vector<std::string> &names,
@@ -36,19 +37,20 @@ std::vector<D64Entry> buildD64List(const std::vector<std::string> &names,
       continue;
     }
     std::string ext = lower(n.substr(n.size() - 4));
-    if (ext != ".d64" && ext != ".crt") {
+    if (ext != ".d64" && ext != ".crt" && ext != ".t64") {
       continue;
     }
-    bool cart = ext == ".crt";
+    bool cart = ext == ".crt", tape = ext == ".t64";
     std::string file = n.substr(0, n.size() - 4);
     if (!d64NameLoadable(file)) {
       continue; // ExtCmd/attach could not take this name
     }
-    out.push_back({file, displayName(file, cart), cart});
+    out.push_back({file, displayName(file, cart ? " [crt]" : tape ? " [t64]" : ""),
+                   cart, tape});
   }
   std::sort(out.begin(), out.end(), [](const D64Entry &a, const D64Entry &b) {
     std::string la = lower(a.file), lb = lower(b.file);
-    return la != lb ? la < lb : (!a.cart && b.cart);
+    return la != lb ? la < lb : kindRank(a) < kindRank(b);
   });
   if (out.size() > maxEntries) {
     out.resize(maxEntries);
@@ -62,5 +64,5 @@ bool d64NameLoadable(const std::string &file) {
 }
 
 std::string gameFileName(const D64Entry &e) {
-  return e.file + (e.cart ? ".crt" : ".d64");
+  return e.file + (e.cart ? ".crt" : e.tape ? ".t64" : ".d64");
 }

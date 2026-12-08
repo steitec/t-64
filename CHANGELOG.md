@@ -6,6 +6,9 @@ the version from `git describe`, so builds between releases show e.g. `0.1.2-3-g
 
 ## Unreleased
 
+- Tape images (`.t64`) in `/c64/`: marked `[t64]` in the game list; choosing one restarts the C64, loads the first
+  program of the tape and starts it with `RUN`. Wrong end addresses written by some converters are corrected
+  from the file.
 - Support for the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard controller,
   detected at start: keys are held as long as they are held, several keys at once reach the C64 (full keyboard
   matrix), the fire key holds fire. Fast typing: a key pressed within 150 ms of the previous one replaces it.

@@ -44,6 +44,19 @@ void test_inserted_cart_saved_before_loading() {
   TEST_ASSERT_FALSE(planAttach(false, false, true).saveFirst);
 }
 
+// a tape program needs a fresh C64 and is started by the menu
+void test_t64_resets_and_autostarts() {
+  for (bool cartIn : {false, true}) {
+    for (bool startup : {false, true}) {
+      AttachPlan p = planAttach(cartIn, false, startup, true);
+      TEST_ASSERT_TRUE(p.detachCart);
+      TEST_ASSERT_TRUE(p.reset);
+      TEST_ASSERT_TRUE(p.autostart);
+      TEST_ASSERT_EQUAL(cartIn, p.saveFirst);
+    }
+  }
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_crt_resets_without_autostart);
@@ -51,5 +64,6 @@ int main() {
   RUN_TEST(test_disk_change_without_cart_no_reset);
   RUN_TEST(test_startup_d64_autostarts);
   RUN_TEST(test_inserted_cart_saved_before_loading);
+  RUN_TEST(test_t64_resets_and_autostarts);
   return UNITY_END();
 }

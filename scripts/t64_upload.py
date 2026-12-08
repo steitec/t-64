@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy games (.d64 disks, .crt cartridges) to the T-Deck SD card over USB while t-64 is running.
+"""Copy games (.d64 disks, .crt cartridges, .t64 tapes) to the T-Deck SD card over USB while t-64 is running.
 
   t64_upload.py [-p /dev/ttyACM0] put FILE...   copy files into /c64/
   t64_upload.py [-p /dev/ttyACM0] ls            list /c64/

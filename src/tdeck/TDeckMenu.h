@@ -8,6 +8,7 @@
 #include "logic/ClickDetector.h"
 #include "logic/D64List.h"
 #include "logic/MenuModel.h"
+#include "logic/T64File.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -48,6 +49,8 @@ private:
   // (the caller redraws). inMenu: the emulation is already halted.
   bool sleepIfIdle(bool inMenu);
   void pollAutostart();
+  // copies tapePrg into the C64 memory like LOAD does; the CPU is halted
+  void injectTapePrg();
   void readGames();
   void nav(int &dy, int &dx); // trackball pulses since last call
   bool clicked();
@@ -62,6 +65,7 @@ private:
   std::vector<D64Entry> games;
   D64Entry currentEntry; // file empty: nothing chosen yet
   std::string attachError;
+  T64Prg tapePrg; // program of the chosen .t64 until the autostart copies it
   uint16_t cartHwType = 0;
   uint32_t cartCrc = 0;
   SaveTimer saveTimer;

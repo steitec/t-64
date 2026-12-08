@@ -5,14 +5,18 @@
 struct AttachPlan {
   bool detachCart; // pull the inserted cartridge
   bool reset;      // cold start the C64
-  bool autostart;  // type LOAD/RUN once READY shows
+  bool autostart;  // once READY shows: type LOAD/RUN (disk) or copy the
+                   // program into memory and type RUN (tape)
   bool saveFirst;  // write pending cartridge flash to the .sav before loading
 };
 
 // cartInserted: a cartridge is in; selectedCart: the choice is a .crt;
-// fromStartup: first choice after power on
+// fromStartup: first choice after power on; selectedTape: the choice is a .t64
 inline AttachPlan planAttach(bool cartInserted, bool selectedCart,
-                             bool fromStartup) {
+                             bool fromStartup, bool selectedTape = false) {
+  if (selectedTape) {
+    return {true, true, true, cartInserted}; // always a fresh C64
+  }
   if (selectedCart) {
     return {true, true, false, cartInserted}; // the cartridge starts itself
   }

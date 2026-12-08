@@ -108,6 +108,27 @@ void test_sav_and_other_files_skipped() {
   auto l = buildD64List({"MM.sav", "MM.sav.tmp", "x.prg", "y.d81", "MM.crt"});
   TEST_ASSERT_EQUAL(1, l.size());
 }
+void test_t64_accepted_and_marked() {
+  auto l = buildD64List({"Jumpman.T64"});
+  TEST_ASSERT_EQUAL(1, l.size());
+  TEST_ASSERT_TRUE(l[0].tape);
+  TEST_ASSERT_FALSE(l[0].cart);
+  TEST_ASSERT_EQUAL_STRING("Jumpman", l[0].file.c_str());
+  TEST_ASSERT_EQUAL_STRING("Jumpman [t64]", l[0].display.c_str());
+  TEST_ASSERT_EQUAL_STRING("Jumpman.t64", gameFileName(l[0]).c_str());
+}
+void test_same_name_order_d64_crt_t64() {
+  auto l = buildD64List({"Foo.t64", "Foo.crt", "Foo.d64"});
+  TEST_ASSERT_EQUAL(3, l.size());
+  TEST_ASSERT_FALSE(l[0].cart || l[0].tape);
+  TEST_ASSERT_TRUE(l[1].cart);
+  TEST_ASSERT_TRUE(l[2].tape);
+}
+void test_long_t64_name_truncated_with_marker() {
+  auto l = buildD64List({"a_very_long_name_that_does_not_fit_on_one_line.t64"});
+  TEST_ASSERT_EQUAL(38, l[0].display.size());
+  TEST_ASSERT_EQUAL_STRING("a very long name that does not > [t64]", l[0].display.c_str());
+}
 
 int main() {
   UNITY_BEGIN();
@@ -130,5 +151,8 @@ int main() {
   RUN_TEST(test_sav_and_other_files_skipped);
   RUN_TEST(test_empty_input);
   RUN_TEST(test_unloadable_long_names_skipped);
+  RUN_TEST(test_t64_accepted_and_marked);
+  RUN_TEST(test_same_name_order_d64_crt_t64);
+  RUN_TEST(test_long_t64_name_truncated_with_marker);
   return UNITY_END();
 }
