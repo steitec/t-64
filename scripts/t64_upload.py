@@ -65,9 +65,17 @@ def main():
     elif a.cmd == "ls":
         port.reset_input_buffer()
         port.write(b"T64LS\n")
+        bad = 0
         while (ans := wait_line(port)) != "END":
-            _, size, name = ans.split(" ", 2)
-            print(f"{int(size):>8}  {name}")
+            # USB serial sometimes drops bytes: skip lines that do not parse
+            parts = ans.split(" ", 2)
+            if len(parts) != 3 or parts[0] != "F" or not parts[1].isdigit():
+                bad += 1
+                continue
+            print(f"{int(parts[1]):>8}  {parts[2]}")
+        if bad:
+            print(f"({bad} garbled line(s) skipped, run ls again for them)",
+                  file=sys.stderr)
     else:
         for n in a.files:
             port.reset_input_buffer()
