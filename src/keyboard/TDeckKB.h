@@ -65,9 +65,20 @@ public:
   void setFireKey(uint8_t key) { fireKey.store(key); } // see nextFireKey()
   // T-Keyboard firmware: fire held while the fire key is held
   void setFireHoldHandler(std::function<void(bool)> onHold) { fireHoldHandler = onHold; }
-  // power save: keyboard light off while asleep, back on after if it was on
+  // power save: keyboard light off while asleep, back on after
   // (T-Keyboard firmware only; applied by pollTask)
   void setSleeping(bool asleep) { sleepRequest.store(asleep); }
+  // T-Keyboard firmware detected (event mode in use)
+  bool tkeyboard() const { return events; }
+  // automatic: the light follows T-Boot's level (duty, 0 = off) and ALT+B does
+  // not switch it; otherwise ALT+B switches it as before
+  void setAutoLight(bool automatic, uint8_t duty) {
+    autoDuty.store(duty);
+    autoLight.store(automatic);
+  }
+  // light off before deep sleep: waits until pollTask wrote it (T-Keyboard
+  // firmware only); false without T-Keyboard or after the timeout
+  bool lightOffForPowerOff(uint32_t timeoutMs);
 
 private:
   static void pollTask(void *param);
@@ -95,10 +106,14 @@ private:
   std::atomic<uint32_t> matrixLo{0}, matrixHi{0}; // rows 0-3 / 4-7, see getKeyMatrix()
   std::function<void(bool)> fireHoldHandler;
   std::atomic<bool> fireHeld{false};
-  bool backlightOn = false; // the keyboard starts dark (pollTask only)
-  bool lightAsleep = false; // sleep applied to the light (pollTask only)
+  bool backlightOn = false; // ALT+B state when not automatic (pollTask only)
+  int lightWritten = -1;    // last duty sent to the keyboard (pollTask only)
   std::atomic<bool> sleepRequest{false};
-  void applySleepRequest();
+  std::atomic<bool> autoLight{false};
+  std::atomic<uint8_t> autoDuty{0};
+  std::atomic<bool> powerOffRequest{false};
+  std::atomic<bool> powerOffDone{false};
+  void applyLight();
 };
 
 #endif

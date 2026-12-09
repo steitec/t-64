@@ -20,6 +20,8 @@
 #include "../tdeck/logic/MenuModel.h"
 #include "../platform/PlatformManager.h"
 #include "KeyMatrix.h"
+#include "../tdeck/logic/KbLight.h"
+#include <TBootKbLight.h>
 #include <Wire.h>
 #include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
@@ -76,21 +78,38 @@ bool TDeckKB::detectEventMode() {
 }
 
 void TDeckKB::toggleBacklight() {
-  backlightOn = !backlightOn;
-  if (!lightAsleep) {
-    writeCmd(0x01, backlightOn ? 127 : 0);
+  if (kbAltBToggles(autoLight.load())) {
+    backlightOn = !backlightOn; // written by applyLight()
   }
 }
 
-void TDeckKB::applySleepRequest() {
-  bool asleep = sleepRequest.load();
-  if (asleep == lightAsleep) {
-    return;
+// event mode (T-Keyboard) only: brings the light to its target, writes only changes
+void TDeckKB::applyLight() {
+  bool off = powerOffRequest.load();
+  uint8_t duty = kbLightTarget(autoLight.load(), autoDuty.load(), backlightOn,
+                               sleepRequest.load(), off);
+  if (duty != lightWritten) {
+    tbootKbLightWrite(Wire, duty);
+    lightWritten = duty;
   }
-  lightAsleep = asleep;
-  if (backlightOn) {
-    writeCmd(0x01, asleep ? 0 : 127);
+  if (off) {
+    powerOffDone.store(true);
   }
+}
+
+bool TDeckKB::lightOffForPowerOff(uint32_t timeoutMs) {
+  if (!events) {
+    return false;
+  }
+  powerOffRequest.store(true);
+  uint32_t start = millis();
+  while (!powerOffDone.load()) {
+    if (millis() - start >= timeoutMs) {
+      return false;
+    }
+    vTaskDelay(pdMS_TO_TICKS(5));
+  }
+  return true;
 }
 
 void TDeckKB::pollEvents() {
@@ -130,7 +149,7 @@ void TDeckKB::pollTask(void *param) {
   TDeckKB *self = static_cast<TDeckKB *>(param);
   if (self->events) {
     while (true) {
-      self->applySleepRequest();
+      self->applyLight();
       self->pollEvents();
       vTaskDelay(pdMS_TO_TICKS(5));
     }
