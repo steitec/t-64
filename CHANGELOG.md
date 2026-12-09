@@ -4,6 +4,15 @@ Changes of t-64, the LilyGO T-Deck port of [T-HMI-C64](https://github.com/retroe
 tags `vMAJOR.MINOR.PATCH` with an app image for a [T-Boot](https://github.com/steitec/t-boot) slot; the build takes
 the version from `git describe`, so builds between releases show e.g. `0.1.2-3-gabc1234`.
 
+## Unreleased
+
+- Under T-Boot with the [T-Keyboard firmware](https://github.com/steitec/t-keyboard): the sleep time and the keyboard light level come from
+  T-Boot's settings (Keyboard light, Sleep after); the menu item *Sleep after* is hidden then, and the keyboard is lit
+  automatically instead of with Alt + B.
+- *Power off* switches the keyboard light off first (T-Keyboard firmware); the keyboard keeps its power in deep sleep.
+- Standalone or with the original keyboard firmware nothing changes.
+- TBootApi 0.2.0 from T-Boot.
+
 ## 0.3.0 – 2026-12-08
 
 - Tape images (`.t64`) in `/c64/`: marked `[t64]` in the game list; choosing one restarts the C64, loads the first
