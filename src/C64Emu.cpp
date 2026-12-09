@@ -17,6 +17,7 @@
 #ifdef BOARD_T_DECK
 #include "tdeck/SerialUpload.h"
 #include "tdeck/TDeckMenu.h"
+#include "keyboard/TDeckKB.h"
 static TDeckMenu tdeckMenu;
 #include "tdeck/TBootMode.h"
 #endif
@@ -31,6 +32,17 @@ static TDeckMenu tdeckMenu;
 
 static const char *TAG = "C64Emu";
 
+// the keyboard keeps its power in deep sleep: switch its light off first
+// (T-Keyboard firmware; runs in the esp_timer task, which may wait)
+static void powerOffDevice(BoardDriver *board, KeyboardDriver *keyboard) {
+#ifdef USE_TDECK_KEYBOARD
+  static_cast<TDeckKB *>(keyboard)->lightOffForPowerOff(200);
+#else
+  (void)keyboard;
+#endif
+  board->powerOff();
+}
+
 void PLATFORM_ATTR_ISR C64Emu::intervalTimerProfilingBatteryCheckFunc() {
   // battery check
   cntSecondsForBatteryCheck++;
@@ -40,14 +52,14 @@ void PLATFORM_ATTR_ISR C64Emu::intervalTimerProfilingBatteryCheckFunc() {
     cpu.batteryVoltage.store(voltage, std::memory_order_release);
     // if battery voltage is too low, then power off device
     if (voltage < 3400) {
-      board->powerOff();
+      powerOffDevice(board, cpu.keyboard);
     }
     // reset "timer"
     cntSecondsForBatteryCheck = 0;
   }
   // power off?
   if (cpu.poweroff.load(std::memory_order_acquire)) {
-    board->powerOff();
+    powerOffDevice(board, cpu.keyboard);
   }
   // profiling (if activated)
   if (!cpu.perf.load(std::memory_order_acquire)) {

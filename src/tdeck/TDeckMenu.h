@@ -73,6 +73,7 @@ private:
   // under T-Boot with the T-Keyboard firmware: sleep time and keyboard light
   // come from T-Boot's settings, no own menu item
   bool tbootSleep = false;
+  uint8_t tbootSleepMin = 0; // read once in init(): T-Boot's settings cannot change meanwhile
   uint8_t sleepMinutes() const;
   Autostart autostart = Autostart::Idle;
   int readyRow = -1;

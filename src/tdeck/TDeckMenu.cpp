@@ -63,6 +63,7 @@ void TDeckMenu::init(C64Sys *c, BoardDriver *b) {
   kb->setFireKey(settings.fireKey);
   tbootSleep = tdeckUnderTBoot() && kb->tkeyboard();
   kb->setAutoLight(tbootSleep, tbootSleep ? tbootKbLightDuty(tbootKbLightLevel()) : 0);
+  tbootSleepMin = tbootSleep ? tbootSleepMinutes() : 0;
   wokeAtMs = millis();
 }
 
@@ -101,7 +102,7 @@ void TDeckMenu::resume() {
 }
 
 uint8_t TDeckMenu::sleepMinutes() const {
-  return tbootSleep ? tbootSleepMinutes() : settings.sleepMin;
+  return tbootSleep ? tbootSleepMin : settings.sleepMin;
 }
 
 bool TDeckMenu::sleepIfIdle(bool inMenu) {
