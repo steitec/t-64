@@ -70,6 +70,10 @@ private:
   uint32_t cartCrc = 0;
   SaveTimer saveTimer;
   bool startupDone = false;
+  // under T-Boot with the T-Keyboard firmware: sleep time and keyboard light
+  // come from T-Boot's settings, no own menu item
+  bool tbootSleep = false;
+  uint8_t sleepMinutes() const;
   Autostart autostart = Autostart::Idle;
   int readyRow = -1;
   uint32_t autostartSince = 0;

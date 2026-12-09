@@ -14,14 +14,21 @@ static bool hasItem(const std::vector<MenuItem> &items, MenuItem id) {
 }
 
 void test_tboot_item_only_under_tboot() {
-  TEST_ASSERT_TRUE(hasItem(menuItems(true), MenuItem::BackToTBoot));
-  TEST_ASSERT_FALSE(hasItem(menuItems(false), MenuItem::BackToTBoot));
+  TEST_ASSERT_TRUE(hasItem(menuItems(true, false), MenuItem::BackToTBoot));
+  TEST_ASSERT_FALSE(hasItem(menuItems(false, false), MenuItem::BackToTBoot));
+}
+void test_sleep_after_hidden_with_tboot_sleep() {
+  auto m = menuItems(true, true);
+  TEST_ASSERT_FALSE(hasItem(m, MenuItem::SleepAfter));
+  TEST_ASSERT_TRUE(m.back() == MenuItem::BackToTBoot);
+  TEST_ASSERT_TRUE(hasItem(menuItems(true, false), MenuItem::SleepAfter));
+  TEST_ASSERT_TRUE(hasItem(menuItems(false, false), MenuItem::SleepAfter));
 }
 void test_first_item_is_continue() {
-  TEST_ASSERT_TRUE(menuItems(false)[0] == MenuItem::Continue);
+  TEST_ASSERT_TRUE(menuItems(false, false)[0] == MenuItem::Continue);
 }
 void test_all_required_items_present() {
-  auto m = menuItems(false);
+  auto m = menuItems(false, false);
   for (MenuItem id : {MenuItem::SpecialKeys, MenuItem::ChangeDisk, MenuItem::JoyPort,
                       MenuItem::Volume, MenuItem::TrackballHold, MenuItem::FireKey,
                       MenuItem::Reset,
@@ -81,7 +88,7 @@ void test_fire_key_labels() {
 }
 
 void test_sleep_after_in_menu() {
-  auto m = menuItems(false);
+  auto m = menuItems(false, false);
   for (size_t i = 0; i + 1 < m.size(); i++) {
     if (m[i] == MenuItem::FireKey) {
       TEST_ASSERT_TRUE(m[i + 1] == MenuItem::SleepAfter);
@@ -109,6 +116,7 @@ void test_sleep_labels() {
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_tboot_item_only_under_tboot);
+  RUN_TEST(test_sleep_after_hidden_with_tboot_sleep);
   RUN_TEST(test_first_item_is_continue);
   RUN_TEST(test_all_required_items_present);
   RUN_TEST(test_game_port_key_fits_nvs_and_is_stable);

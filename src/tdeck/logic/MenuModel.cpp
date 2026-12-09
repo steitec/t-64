@@ -2,12 +2,20 @@
 #include "MenuModel.h"
 #include <cstdio>
 
-std::vector<MenuItem> menuItems(bool underTBoot) {
+std::vector<MenuItem> menuItems(bool underTBoot, bool tbootSleep) {
   std::vector<MenuItem> m = {MenuItem::Continue,  MenuItem::SpecialKeys,
                              MenuItem::ChangeDisk, MenuItem::JoyPort,
                              MenuItem::Volume,     MenuItem::TrackballHold,
                              MenuItem::FireKey,    MenuItem::SleepAfter, MenuItem::Reset,
                              MenuItem::PowerOff};
+  if (underTBoot && tbootSleep) {
+    for (size_t i = 0; i < m.size(); i++) {
+      if (m[i] == MenuItem::SleepAfter) {
+        m.erase(m.begin() + i);
+        break;
+      }
+    }
+  }
   if (underTBoot) {
     m.push_back(MenuItem::BackToTBoot);
   }

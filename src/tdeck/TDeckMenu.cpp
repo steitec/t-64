@@ -61,6 +61,8 @@ void TDeckMenu::init(C64Sys *c, BoardDriver *b) {
   kb->setFireHandler([joy]() { joy->keyFire(); });
   kb->setFireHoldHandler([joy](bool down) { joy->keyFireHold(down); });
   kb->setFireKey(settings.fireKey);
+  tbootSleep = tdeckUnderTBoot() && kb->tkeyboard();
+  kb->setAutoLight(tbootSleep, tbootSleep ? tbootKbLightDuty(tbootKbLightLevel()) : 0);
   wokeAtMs = millis();
 }
 
@@ -98,11 +100,15 @@ void TDeckMenu::resume() {
   cpu->cpuhalted = false;
 }
 
+uint8_t TDeckMenu::sleepMinutes() const {
+  return tbootSleep ? tbootSleepMinutes() : settings.sleepMin;
+}
+
 bool TDeckMenu::sleepIfIdle(bool inMenu) {
   uint32_t kbAt = kb->lastActivityMs(), tbAt = tb->lastActivityMs();
   uint32_t now = millis(); // after the timestamps: none is newer than now
   bool busy = tb->buttonDown() || kb->anyHeld() || autostart != Autostart::Idle;
-  if (!shouldSleep(now, latestActivity(now, kbAt, tbAt, wokeAtMs), settings.sleepMin, busy)) {
+  if (!shouldSleep(now, latestActivity(now, kbAt, tbAt, wokeAtMs), sleepMinutes(), busy)) {
     return false;
   }
   PlatformManager::getInstance().log(LOG_INFO, TAG, "sleep");
@@ -466,7 +472,7 @@ int TDeckMenu::pickSpecialKey() {
 
 void TDeckMenu::runInGameMenu() {
   halt();
-  const std::vector<MenuItem> items = menuItems(tdeckUnderTBoot());
+  const std::vector<MenuItem> items = menuItems(tdeckUnderTBoot(), tbootSleep);
   int sel = 0, pendingKey = -1;
   bool redraw = true, done = false, settingsChanged = false;
   while (!done) {
@@ -557,6 +563,7 @@ void TDeckMenu::runInGameMenu() {
       }
       saveCartIfPending();
       cpu->floppy.detach();
+      kb->lightOffForPowerOff(200); // the keyboard keeps its power in deep sleep
       board->powerOff();
       break;
     case MenuItem::BackToTBoot:

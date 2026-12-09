@@ -11,7 +11,8 @@ enum class MenuItem : uint8_t {
   FireKey, SleepAfter, Reset, PowerOff, BackToTBoot
 };
 
-std::vector<MenuItem> menuItems(bool underTBoot);
+// tbootSleep: the sleep time comes from T-Boot (T-Keyboard firmware), no own item
+std::vector<MenuItem> menuItems(bool underTBoot, bool tbootSleep);
 
 constexpr int SPECIAL_KEY_COUNT = 18;
 const char *specialKeyLabel(SpecialKey k);
