@@ -1,0 +1,9 @@
+{
+  "name": "T-64",
+  "version": "0.3.0",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    { "chipFamily": "ESP32-S3", "parts": [ { "path": "t-64-v0.3.0-app.bin", "offset": 65536 } ] }
+  ]
+}
