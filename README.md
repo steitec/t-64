@@ -26,7 +26,7 @@ are `.d64` files on the SD card, and the sound comes out of the built-in speaker
 
 ### Quick install with T-Boot
 
-1. Install T-Boot from the browser: **[T-Boot web flasher](https://steitec.github.io/t-boot/)** (Chrome/Edge, T-Deck over USB).
+1. Install T-Boot from the browser: **[T-Boot web flasher](https://steitec.github.io/t-boot/)** (Chrome, Edge or Firefox 151+, T-Deck over USB).
 2. Start T-Boot and connect to WiFi.
 3. Open the **Catalog**. t-64 is listed under **Tools** as *t-64 (C64 Emulator)*. Install it into a free slot.
 4. Copy your `.d64`, `.crt` and `.t64` games into the folder `/c64/` on the SD card (FAT32), then start t-64 from T-Boot.
