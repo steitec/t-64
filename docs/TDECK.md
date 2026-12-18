@@ -24,7 +24,8 @@ esptool.py --chip esp32s3 write_flash 0x6A0000 .pio/build/tdeck/firmware.bin   #
 
 The app built with ESP-IDF 5 starts fine under the T-Boot bootloader (ESP-IDF 4.4.7).
 
-**Standalone** (replaces T-Boot and its slots!): `pio run -e tdeck -t upload` writes bootloader, partition
+**Standalone** (replaces T-Boot and its slots!): [web flasher](https://steitec.github.io/t-64/)
+(`web/`, published by `scripts/publish_web_flasher.sh`), or `pio run -e tdeck -t upload` writes bootloader, partition
 table (`partitions_standalone.csv`) and the app.
 
 ## Games on the SD card

@@ -34,6 +34,9 @@ are `.d64` files on the SD card, and the sound comes out of the built-in speaker
 Without WiFi, download `t-64-vX.Y.Z-app.bin` from the [latest release](https://github.com/steitec/t-64/releases/latest)
 and copy it to the SD card. Then install it in T-Boot (**SD** → file → slot).
 
+Without T-Boot: the **[t-64 web flasher](https://steitec.github.io/t-64/)** installs t-64 standalone. This replaces
+T-Boot and the firmwares in its slots, so installing with T-Boot is recommended.
+
 ### What works
 
 - Full C64 picture on the 320×240 display, SID sound through the speaker, volume setting
@@ -57,7 +60,6 @@ and copy it to the SD card. Then install it in T-Boot (**SD** → file → slot)
   for about 50 ms. Games that need a key held down are better played with the joystick or with the
   [T-Keyboard firmware](https://github.com/steitec/t-keyboard).
 - No BLE/web keyboard or WiFi features from the upstream project on the T-Deck.
-- Standalone mode (without T-Boot) is untested on hardware.
 
 ---
 
