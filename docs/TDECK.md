@@ -1,7 +1,8 @@
 # t-64 – C64 emulator on the LilyGO T-Deck
 
 Port of T-HMI-C64 to the LilyGO T-Deck / T-Deck Plus: picture on the built-in display, built-in keyboard,
-trackball as joystick, games as `.d64` from the SD card, sound through the built-in speaker. Runs as a
+trackball as joystick, games as `.d64` disks, `.crt` cartridges or `.t64` tape images from the SD card, sound through
+the built-in speaker. Runs as a
 [T-Boot](https://github.com/steitec/t-boot) slot or standalone.
 
 ## Build
