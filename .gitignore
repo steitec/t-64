@@ -13,3 +13,6 @@ c64prgs
 __pycache__
 .superpowers/
 .pio/
+# created by pioarduino during the build
+src/idf_component.yml
+src/idf_component.yml.orig
