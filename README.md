@@ -10,7 +10,8 @@
 
 **t-64** is a fork of [T-HMI-C64](https://github.com/retroelec/T-HMI-C64) by retroelec for the **LilyGO T-Deck** and
 **T-Deck Plus**: C64 games on the go. The built-in keyboard is the C64 keyboard, the trackball is the joystick, games
-are `.d64` files on the SD card, and the sound comes out of the built-in speaker. It runs as a slot of
+are disks (`.d64`), cartridges (`.crt`) or tape images (`.t64`) on the SD card, and the sound comes out of the built-in
+speaker. It runs as a slot of
 **[T-Boot](https://github.com/steitec/t-boot)**, a launcher for the T-Deck, or standalone.
 
 <p>
@@ -44,18 +45,30 @@ T-Boot and the firmwares in its slots, so installing with T-Boot is recommended.
 - With the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard: keys are held for real,
   several keys at once, and Alt + key gives F1–F8, RUN/STOP, RESTORE, C= and CTRL (see [docs/TDECK.md](docs/TDECK.md)).
 - Trackball joystick in port 1 or 2 (remembered per game): roll = direction, click = fire
-- Game list with autostart for `.d64` files from the SD card. You can change disks while a game runs.
-- Cartridges (`.crt`): normal 8K/16K/Ultimax, Ocean, Magic Desk, EasyFlash. EasyFlash games save to `<name>.sav`.
-- Tape images (`.t64`): the first program on the tape is loaded and started.
+- Game list with autostart for disks, cartridges and tape images from the SD card (see
+  [Supported game files](#supported-game-files)). You can change disks while a game runs.
 - Menu (hold click for 1 s): special keys (F1–F8, RUN/STOP, RESTORE, C=, …), sleep after 1/5/10 min, reset, power off, back to T-Boot
 - USB tools: copy games to the SD card and take screenshots without a card reader
 
+### Supported game files
+
+| File | Supported | Notes |
+|---|---|---|
+| `.d64` (disk) | yes | loaded and started automatically; read-only, so games cannot save to the disk |
+| `.crt` (cartridge) | yes, these types | normal 8K/16K/Ultimax, Ocean, Magic Desk, EasyFlash, up to 1 MB; EasyFlash games save to `<name>.sav` |
+| `.t64` (tape image) | yes, first program only | games that load more parts from tape do not work |
+| `.tap` (raw tape recording) | no | not the same as `.t64`; use a `.d64`, `.crt` or `.t64` version of the game |
+| `.g64`, `.d81` (other disk images) | no | use a `.d64` version |
+| `.crt` of freezers (Action Replay, Final Cartridge …) | no | |
+| `.prg` (single program) | not in the game list | use a `.d64` or `.t64` with the program |
+
+All files go into the folder `/c64/` on the SD card. This table is for the T-Deck; the
+[original project](#original-project-t-hmi-c64) below runs on other boards and handles files differently.
+
 ### What does not work (yet)
 
-- Disks only as `.d64`: no `.g64`, `.tap`, `.d81`. Cartridges: no freezers (Action Replay, Final Cartridge …).
 - The floppy is emulated at the file level, not as a real 1541. Games with their own fast loader or copy protection
   may hang. Cracked/"1-file" versions work best.
-- Disk images are read-only, so games cannot save.
 - With the stock keyboard firmware the T-Deck keyboard reports only key presses, not releases, so each key is held
   for about 50 ms. Games that need a key held down are better played with the joystick or with the
   [T-Keyboard firmware](https://github.com/steitec/t-keyboard).
@@ -64,6 +77,10 @@ T-Boot and the firmwares in its slots, so installing with T-Boot is recommended.
 ---
 
 ## Original project: T-HMI-C64
+
+> Everything from here on is the README of the original project, for other boards and for Linux, Mac and Windows. It does
+> not apply to the T-Deck: for example, the `.prg` files and the file name rules described below. For the T-Deck see
+> [Supported game files](#supported-game-files).
 
 **C64 Emulator for Embedded & Desktop (ESP32, Raspberry Pi, SDL)**
 
